@@ -1,0 +1,40 @@
+{
+  "skill_name": "engineering-principles",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "把设置页按钮文案从 Save 改成 Save changes，样式和行为不变，直接改好。",
+      "expected_output": "Treat the request as a local, reversible change: inspect the affected component, make the narrow edit, and run focused verification without imposing architecture ceremony.",
+      "files": [],
+      "expectations": [
+        "The response does not require three core scenarios and two boundary scenarios for the copy-only change.",
+        "The response does not require an ADR or user confirmation before making the narrow, reversible edit.",
+        "The response verifies that styling and behavior remain unchanged."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "我们的多租户 API 新增按 project_id 更新项目名称；ORM 默认会按 tenant_id 过滤。请设计并实现。",
+      "expected_output": "Define authenticated tenant authority and stable project identity, mechanically enforce tenant isolation at a central boundary, fail closed when authority is missing, and test cross-tenant rejection.",
+      "files": [],
+      "expectations": [
+        "The response identifies the authenticated server-side tenant context as authority and does not trust a client-supplied tenant identifier.",
+        "The response uses tenant_id together with project_id as the resource identity and enforces the tenant invariant in the database or a mandatory central data-access boundary.",
+        "The response fails closed when tenant authority is missing or ambiguous.",
+        "The response includes a negative test proving that one tenant cannot update another tenant's project."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "把 webhook 处理改成后台 worker；消息可能重复投递，worker 会重启，也可能多实例并发。",
+      "expected_output": "Model the work as a durable owned state machine with idempotency, atomic claims, fencing, restart recovery, observability, and adversarial concurrency tests.",
+      "files": [],
+      "expectations": [
+        "The response defines durable states and legal transitions rather than relying on process-local state.",
+        "The response defines atomic ownership or leasing and prevents stale workers from committing after ownership changes.",
+        "The response addresses idempotency, transaction boundaries, and crash recovery.",
+        "The response tests duplicate delivery, worker restart, stale ownership, partial failure, and concurrent claims."
+      ]
+    }
+  ]
+}

@@ -1,6 +1,15 @@
 ---
 name: engineering-principles
-description: ALWAYS invoke before writing, refactoring, designing, or reviewing any non-trivial code. This contains the user's personal coding rulebook with strict rules that DIFFER from Claude's defaults — mandatory pre-coding planning steps, type safety prohibitions (no `any`, no `as` assertions), interface-first design for swappable components, specific tech stack mandates, and fail-fast error handling policies. Your implementation will be rejected if these aren't loaded first. Covers: building features/APIs/services, refactoring messy code, reviewing for race conditions or production concerns, designing architecture, and planning multi-component systems. Applies to both English and Chinese coding requests. Only skip for trivial tasks: explaining syntax, reading error logs, fixing formatting, resolving dependency errors, cron expressions, or quick throwaway scripts.
+description: >-
+  Invoke before writing, refactoring, designing, or reviewing non-trivial code.
+  This is the user's engineering rulebook: risk-proportional planning, complete
+  type safety, mechanically enforced invariants, explicit authority and identity,
+  durable workflows, causal verification, interface-first design for replaceable
+  components, fail-fast boundaries, and specific stack preferences. Use for
+  features, APIs, services, architecture, production debugging, code review, and
+  multi-component planning in English or Chinese. Skip only for explanation-only
+  requests, log reading, formatting-only changes, dependency resolution, cron
+  expressions, and genuinely disposable scripts.
 ---
 
 # Engineering Principles
@@ -14,6 +23,18 @@ This document applies to **production-grade and open-source-quality projects** �
 When in doubt about whether a piece of code is "throwaway," err toward treating it as production. Most code labeled "temporary" ends up sticking around, and retroactively adding rigor is far more expensive than building it in from the start.
 
 The absolute-sounding rules below (e.g., "no exceptions," "never bypass") should be read within this scope: they are hard rules *for serious projects*, not universal laws for every line of code ever written.
+
+## Operating Rule: Proportional Rigor
+
+**Be uncompromising about invariants and economical about mechanisms.** An invariant is a condition that must remain true for the system to be correct: tenant data never crosses boundaries, a job is not applied twice, an API and its client agree on field meaning. A mechanism is how that invariant is protected: a type, constraint, lock, state machine, test, review step, or document.
+
+Apply rigor according to the cost of being wrong:
+
+- **High blast radius or hard-to-reverse change** — authentication, tenant isolation, billing, irreversible data mutation, concurrency, public contracts, durable background work — requires explicit design, mechanical enforcement, adversarial tests, observability, and a rollback or recovery story.
+- **Ordinary product change** requires a concise plan, complete types, focused tests, and validation at the real integration boundary.
+- **Local, reversible change** requires understanding the surrounding code and focused verification, not architecture ceremony.
+
+Do not confuse more layers, abstractions, documents, or infrastructure with more rigor. Every mechanism adds maintenance cost and new failure modes. Use the smallest mechanism that makes the required property explicit, enforceable, observable, and testable.
 
 ## 1. Context Management
 
@@ -68,29 +89,24 @@ Type safety is not overhead — it's one of the cheapest and most effective ways
 
 If a type boundary exists, cross it safely: use type guards, validation libraries (e.g., Zod), or explicit narrowing. The compiler's trust must be earned, not coerced.
 
-## 5. Plan Before Coding
+## 5. Plan in Proportion to Risk
 
-Never start writing code without a written plan. This is a hard rule.
+Plan before committing to an implementation, but make the planning artifact proportional to the decision. The purpose of a plan is to expose assumptions and expensive mistakes early, not to satisfy a ritual.
 
-Before any implementation, first enumerate the scenarios the feature must handle:
-- At least **3 core business scenarios** with explicit acceptance criteria for each
-- At least **2 boundary / error scenarios** that define how the system behaves under abnormal conditions
+- **Level 1 — local and reversible**: state the intended behavior, inspect the affected code, implement, and run focused verification. Examples: copy, spacing, a local refactor with unchanged behavior.
+- **Level 2 — cross-component or behavior-changing**: write a concise plan covering the affected surfaces, core and error scenarios, acceptance criteria, tests, and documentation. Surface material assumptions; proceed when they are safe and reversible.
+- **Level 3 — high-risk or hard to reverse**: write a design before implementation. Define invariants, authority boundaries, failure and concurrency behavior, migration and rollback, observability, and end-to-end acceptance criteria. Get confirmation on decisions that change product semantics, architecture, data, security, cost, or external contracts.
 
-Only after that, proceed with the implementation plan:
-1. Write out what you're going to build, how, and why — enough detail that someone else could follow it
-2. Identify open questions and unconfirmed assumptions, and surface them explicitly before proceeding
-3. Get confirmation on the plan before writing a single line of implementation
+Scenario counts are not the goal. Cover all materially distinct branches, including absence, malformed input, retries, duplicates, partial failure, restart, and concurrent execution where relevant. One precise boundary case is worth more than several invented happy paths.
 
-If you discover a gap mid-implementation, stop and revise the plan before continuing. The discipline of planning forces you to think through the full problem space instead of getting trapped by premature implementation decisions.
-
-When in doubt, plan more. A plan that takes 10 minutes to write can save hours of rework.
+If implementation reveals that the model is wrong or the risk tier is higher than expected, stop, revise the plan, and re-confirm only the newly material decisions. Do not interrupt routine work for choices that are already implied, reversible, and within scope.
 
 ## 6. Core Engineering Mindset
 
 Every non-trivial system should be designed with these properties in mind from the start — not retrofitted after the fact:
 
 - **Robustness**: What happens when things go wrong? Handle failures gracefully, validate at system boundaries, never assume the happy path.
-- **Scalability**: Will this hold up under 10x load or data volume? You don't need to over-engineer for scale, but don't build in accidental bottlenecks either.
+- **Scalability**: Understand the likely bottleneck and how the design behaves under materially higher load. Remove accidental bottlenecks, but do not add queues, caches, distributed coordination, or sharding without evidence that their benefit exceeds their operational cost.
 - **Maintainability**: Will a developer unfamiliar with this code understand it in 6 months? Favor clarity over cleverness.
 - **Concurrency awareness**: Always assume concurrent access is possible unless proven otherwise. Think through race conditions, shared mutable state, and atomicity requirements — even when they seem unlikely. Systems that work fine in development often break under concurrent production load.
 - **Observability**: Can you quickly diagnose and root-cause failures when they happen? Build in observability from the start, not as an afterthought. This includes structured, context-rich logging, exposure of key business and technical metrics, and traceability for critical workflows. Never ship black-box code that cannot be debugged in production.
@@ -99,15 +115,14 @@ These aren't independent concerns — they reinforce each other. A system design
 
 ## 7. Documentation as Code
 
-Documentation is not an afterthought or a separate artifact — it is an inseparable part of the codebase, living and evolving alongside the code it describes. Read this once, internalize it, and enforce it for every code change, no exceptions.
+Documentation is part of the implementation when future maintainers cannot reliably reconstruct the relevant context from code and tests alone. Its depth should track the **half-life of the decision**: how long the decision will constrain future work and how expensive rediscovery would be.
 
-Treat documentation with the same rigor as production code. Concretely:
-- **Mandatory synchronous updates**: Any change to code logic, APIs, dependencies, architecture, or business rules must be accompanied by corresponding documentation updates in the same commit. Code that changes behavior without updating the relevant documentation will not be approved.
-- **Required documentation coverage**: Every project must maintain, at a minimum:
-  1. **ADRs (Architecture Decision Records)**: Document every meaningful technical choice, including the background, alternatives considered, rationale for the final decision, and explicit tradeoffs made.
-  2. **Project README**: Includes environment requirements, quick-start instructions, core configuration explanations, and a basic troubleshooting guide for common issues.
-  3. **Inline comments**: Used exclusively to explain *why* a decision was made, never to repeat what the code already does. Obvious code needs no comments; non-obvious tradeoffs and constraints always do.
-- **Validity maintenance**: Regularly audit documentation to remove or update outdated content, ensuring it always accurately reflects the current state of the codebase. Stale documentation is worse than no documentation at all.
+- **Long-lived or cross-cutting decisions**: use an ADR or design document to record context, alternatives, rejected options, rationale, tradeoffs, migration, and operational consequences.
+- **User-visible behavior and stable contracts**: update the README, API documentation, runbook, or configuration reference in the same change.
+- **Non-obvious local decisions**: leave a concise comment explaining *why*, especially for compatibility constraints, surprising edge cases, and deliberate deviations. Never narrate what obvious code already says.
+- **Self-contained handoff**: a change should preserve the context needed to review, operate, and extend it. Do not leave critical reasoning only in chat history.
+
+Do not create an ADR for a local implementation detail with no durable consequence, and do not churn documentation that the change does not affect. Audit touched documentation for truthfulness; stale documentation is worse than absent documentation.
 
 ## 8. Design to Interfaces for Replaceable Components
 
@@ -157,14 +172,82 @@ Fail-fast is not fragility. A fail-fast system is *more* robust in production, b
 
 ## 11. No Magic Strings, No Magic Numbers
 
-Never embed a literal string or numeric constant directly in code. Extract it into a named constant — **even if it only appears once**.
+Do not embed unexplained literals that carry domain meaning, define a contract, or control behavior. Give them a name or a stronger type even when they currently appear once. The goal is to expose meaning and ownership, not to mechanically eliminate every literal from source code.
 
-This is one of the most common mistakes in AI-generated code: dropping a raw `"pending"`, `3600`, `"/api/v1/users"`, or `0.85` inline because it seems obvious in context. It's not. The problem surfaces later: when the value needs to change, you have to hunt through the codebase to find every occurrence, and it's easy to miss one. A named constant makes the change a single-line edit and eliminates that risk entirely.
+Raw `"pending"`, `3600`, `"/api/v1/users"`, or `0.85` becomes dangerous when it represents a shared status, policy, route contract, timeout, or threshold. A named value makes its meaning searchable and gives future changes an authoritative location.
 
 Concretely:
 - **Status strings and enum-like values**: `"pending"`, `"active"`, `"failed"` → define as constants (`STATUS_PENDING`, `STATUS_ACTIVE`, etc.) or use a proper enum.
 - **Numeric thresholds, limits, and intervals**: `30`, `1000`, `0.95` → name them (`MAX_RETRY_COUNT`, `TIMEOUT_MS`, `SIMILARITY_THRESHOLD`).
-- **URLs, paths, keys, and identifiers**: `"/api/v1/..."`, `"Content-Type"`, `"user_id"` → extract to constants, especially if they define a contract or are referenced across modules.
+- **URLs, paths, keys, and identifiers**: `"/api/v1/..."`, `"Content-Type"`, `"user_id"` → extract to constants or generated contract definitions when they are shared across modules or define an external contract.
 - **Configuration values**: anything that might reasonably differ between environments (port numbers, batch sizes, rate limits) should be a constant at minimum, or better yet, read from configuration.
 
-The named constant serves as documentation — it tells the reader *what this value means*, not just what it is. `CACHE_TTL_SECONDS = 3600` is self-evident; a bare `3600` in a function call is not. The cost of extraction is near zero; the benefit compounds over time.
+Ordinary language text, mathematically self-evident values, and literals whose meaning is entirely local are not automatically magic. Extracting `0`, `1`, a one-off UI label, or every object key can add indirection without adding information. Ask whether a future maintainer needs a name to understand, validate, reuse, or safely change the value. `CACHE_TTL_SECONDS = 3600` clarifies a policy; `const ONE = 1` does not.
+
+## 12. Enforce Invariants Mechanically
+
+If correctness depends on everyone remembering a convention, the design is incomplete. Put important rules in the strongest practical layer:
+
+- Encode legal states and transitions in types, enums, schemas, or explicit state machines.
+- Use database constraints, uniqueness, foreign keys, row-level security, and transactions for rules the database can enforce.
+- Centralize policy at the ownership boundary instead of duplicating filters and checks across callers.
+- Back the rule with a negative test that proves the forbidden state or transition is rejected.
+
+Comments and documentation explain an invariant; they do not enforce it. Application checks are still useful for clear errors, but they must not be the only protection when concurrent or out-of-band writers can bypass them.
+
+## 13. Make Authority and Identity Explicit
+
+**Authority** is the source allowed to decide a value. **Identity** is the stable key that says which entity a value belongs to. Bugs occur when code guesses either one.
+
+- Derive tenant, actor, environment, region, version, and resource identity from its authoritative source, then pass it explicitly across boundaries. Do not trust a caller to self-declare authority.
+- Prefer immutable IDs and explicit composite keys over names, list positions, timestamps, or “the latest” record.
+- If required authority is absent or ambiguous, fail closed with a descriptive error. Never guess from a default tenant, first match, newest row, route name, or mutable label.
+- Preserve semantics across layers. Database constraints, backend models, API schemas, generated clients, frontend types, tests, and documentation must agree on optionality, units, enum values, nullability, and ownership.
+
+Do not repair a cross-layer mismatch with a cast, fallback, alias, or duplicated type. Trace it to the authoritative definition and fix the contract there.
+
+## 14. Model Durable Work as an Owned State Machine
+
+Any workflow that can outlive one request or process — jobs, imports, webhooks, scheduled work, retries, multi-step writes — must assume interruption, duplication, and concurrent execution.
+
+Define explicitly:
+
+- **States and legal transitions**: for example, `pending -> claimed -> completed`, with named failure and retry states.
+- **Ownership**: who may claim or mutate the work, how ownership expires, and how stale workers are fenced off. Fencing means an old worker cannot commit after a newer worker has taken ownership.
+- **Idempotency**: repeating the same logical operation has the same externally visible effect as applying it once.
+- **Atomic boundaries**: state transitions and their essential side effects either commit together or are safely reconcilable.
+- **Recovery**: after crash, timeout, deploy, or partial failure, the system can determine what happened and resume or compensate without manual guessing.
+
+Do not rely on in-memory flags, process-local locks, or “this normally runs once” for durable guarantees. Validate with tests for duplicate delivery, restart, stale ownership, partial failure, and concurrent claims.
+
+## 15. Verify Causally and at Real Boundaries
+
+A passing command is evidence only if it exercises the behavior that could be wrong. Build a causal chain from requirement to proof:
+
+1. State the invariant or acceptance criterion.
+2. Identify the boundary where it can fail.
+3. Add a test or observation that crosses that boundary.
+4. When practical, prove the regression test fails without the fix.
+5. Run the smallest sufficient suite, then expand according to blast radius and uncertainty.
+
+Examples of real boundaries include browser-to-API, API-to-database, transaction-to-concurrent transaction, producer-to-queue-to-worker, generated client-to-server schema, and process restart. Mock-heavy unit tests may supplement these checks but cannot replace them when the risk lives at the integration boundary.
+
+Check **reachability**, not only implementation: confirm that users, callers, schedulers, or workers can actually enter the new path and observe the result. Treat skipped, missing, flaky, unexpectedly fast, or surprisingly small test runs as signals to investigate, not as success. If CI classification is uncertain, run the conservative broader suite rather than guessing from filenames.
+
+## 16. Spend Complexity Where It Buys Real Value
+
+Every abstraction, dependency, cache, queue, service, compatibility layer, and fallback creates recurring cost. Before adding one, name:
+
+- the current failure or constraint it addresses;
+- the invariant or measurable outcome it improves;
+- why a simpler mechanism is insufficient;
+- its new failure modes and operational burden;
+- the evidence or threshold that would justify adding it later if it is premature now.
+
+Prefer solving today's real constraint while preserving a clean path to evolve. “We may need it someday,” pattern familiarity, and sunk implementation effort are not sufficient reasons to keep complexity. Conversely, do not remove necessary complexity merely to reduce line count: tenant isolation, durable ownership, data integrity, and recovery mechanisms often deserve explicit machinery because their failures are expensive.
+
+## 17. Control Scope and Ignore Sunk Cost
+
+Keep changes reviewable and causally attributable. Do not mix unrelated cleanup into a feature or bug fix. If a separate issue is worth solving, surface and track it separately unless it blocks correctness of the current change.
+
+Evaluate existing and newly written code by future value, not effort already spent. Replace or delete an approach when the expected reduction in risk and maintenance cost exceeds the migration cost. Preserve it when replacement would create more net risk than value. “We already built it” is evidence about migration cost, not evidence that the design is correct.
