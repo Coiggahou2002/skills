@@ -1,0 +1,203 @@
+<!-- ============================================================================
+     r:slide 版式样例 —— 同时是一份真的讲解 deck(主题:Agent 是什么)
+     这份文件是 template.html 的唯一来源:  build.py example-sections.html template.html …
+     要看某个版式怎么写,就在这里找;不要去编辑 template.html。
+
+     可用版式速查:
+       .kicker            页顶 eyebrow(只写章节名,`· n / N` 由 deck.js 自动补)
+       .cols > .col > h3  双栏对照 archetype(红栏标题 + ▪ 短句)
+       .pipe/.node/.chip  药丸条 pipeline(机制图的唯一形状)
+       .grid/.gcard       卡片网格(灰底 + 顶部红线 + 序号)
+       .pair/.plabel      代码成对展示(原始 → 渲染后)
+       .cite              左下角出处(虚线下划线 + ↗)
+       .airy              这一页不放大填满,底部留白(图页/卡片页用)
+       table/.note/.stack/.hero-row/.eq/.frac/.fig  旧版式,仍然可用
+     ========================================================================= -->
+
+<section class="slide cover">
+  <div class="kicker">从第一性原理讲起</div>
+  <h1>Agent 到底是什么</h1>
+  <p class="lead" style="margin-top:22px">模型 · 工具 · 循环 —— 以及什么时候<em>不该</em>做成 agent</p>
+  <hr class="rule">
+  <div class="meta">
+    <div><div class="who">r:slide 版式样例</div>
+         <div class="what">← → 或空格翻页 · 共 <span id="tot">–</span> 页 · 按 t 切亮/暗</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">01 · 一句话</div>
+  <h2>Agent 就是一个<em>循环</em>里的模型</h2>
+  <div class="body">
+    <p>普通调用是<strong>一问一答</strong>:给一段文字,拿回一段文字,结束。</p>
+    <p>Agent 是<strong>一问多轮</strong>:模型的输出可以是「去做一件事」,做完的结果再喂回去,继续。</p>
+  </div>
+  <div class="note acc">差别不在模型有多聪明,而在<strong>谁来执行它说的话</strong>。下一页讲这个执行者。</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">02 · 基础</div>
+  <h2>动作也是 token</h2>
+  <div class="cols">
+    <div class="col">
+      <h3>语言模型</h3>
+      <ul>
+        <li>工具调用只是另一段可以被预测的 token 序列。</li>
+        <li>这段序列写清工具名和参数,仅此而已。</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>Harness(外壳)</h3>
+      <ul>
+        <li>解析、校验、执行这次调用。</li>
+        <li>把结果当作 observation token 送回上下文。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pipe">
+    <div class="node"><span class="ic k">M</span><b>模型</b></div>
+    <div class="arw">→</div>
+    <div class="node"><span class="ic r">≋</span><b>推理</b></div>
+    <div class="arw">→</div>
+    <div class="node chip"><b>read_file</b><small>path: "test.py"</small></div>
+    <div class="arw">→</div>
+    <div class="node"><span class="ic b">⚒</span><b>执行</b></div>
+    <div class="arw">→</div>
+    <div class="node"><span class="ic o">◫</span><b>观察</b></div>
+  </div>
+  <div class="cite">ReAct · Yao et al., ICLR 2023 ↗</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">02 · 基础</div>
+  <h2>工具定义就是一段文本</h2>
+  <div class="pair">
+    <div>
+      <p class="plabel">原始定义(JSON Schema)</p>
+      <pre>{
+  "name": "read_file",
+  "description": "读一个 UTF-8 文件",
+  "parameters": {
+    "type": "object",
+    "properties": {"path": {"type":"string"}},
+    "required": ["path"]
+  }
+}</pre>
+    </div>
+    <div>
+      <p class="plabel">套完 <code>apply_chat_template</code> 之后</p>
+      <pre>&lt;tools&gt;
+{"name":"read_file",
+ "description":"读一个 UTF-8 文件",
+ "parameters":{"type":"object", …}}
+&lt;/tools&gt;</pre>
+      <div class="note">模型看到的<strong>只有右边这段纯文本</strong>。所谓「函数调用能力」,本质是它学会了按这个格式往下写。</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide airy">
+  <div class="kicker">03 · 训练</div>
+  <h2>行为是怎么被训出来的</h2>
+  <div class="grid">
+    <div class="gcard"><div class="num">01</div><h3>预训练</h3>
+      <p>文本、代码、多模态数据。<br>学到的是广义的表示和规律。</p></div>
+    <div class="gcard"><div class="num">02</div><h3>中期训练 / SFT</h3>
+      <p>指令、轨迹、工具调用。<br>学到的是<strong>格式</strong>和示范。</p></div>
+    <div class="gcard"><div class="num">03</div><h3>RL</h3>
+      <p>奖励或偏好。<br>学到的是<strong>整条轨迹</strong>层面的行为。</p></div>
+  </div>
+  <div class="cite">这一页带 .airy —— 卡片页不放大填满,底部留白是故意的</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">04 · 能力</div>
+  <h2>长上下文下的连贯性</h2>
+  <div class="cols">
+    <div class="col">
+      <h3>外壳这边能做的</h3>
+      <ul>
+        <li>上下文压缩 / compaction。</li>
+        <li>动态查记忆。</li>
+        <li>拆给子 agent。</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>训练那边能做的</h3>
+      <ul>
+        <li><em>SFT:</em> 用长上下文数据训。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pipe">
+    <div class="node"><span class="ic o">≡</span><b>历史</b></div>
+    <div class="arw">→</div>
+    <div class="node"><span class="ic b">↯</span><b>摘要</b></div>
+    <div class="arw">→</div>
+    <div class="node"><span class="ic r">▤</span><b>记忆</b></div>
+    <div class="arw">→</div>
+    <div class="node"><span class="ic o">⌕</span><b>检索</b></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">04 · 能力</div>
+  <h2>安全</h2>
+  <div class="cols">
+    <div class="col">
+      <h3>外壳这边能做的</h3>
+      <ul>
+        <li>工具跑在沙箱里。</li>
+        <li>限制它拿得到哪些凭据。</li>
+        <li>把轨迹录下来看。</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>训练那边能做的</h3>
+      <ul>
+        <li><em>RL:</em> 带安全奖励一起训。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pipe dash">
+    <div class="node"><span class="ic r">⚷</span><b>凭据</b></div>
+    <div class="node"><span class="ic b">⛨</span><b>护栏</b></div>
+    <div class="node"><span class="ic o">⬡</span><b>沙箱</b></div>
+    <div class="node"><span class="ic o">∿</span><b>监控</b></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">05 · 代价</div>
+  <h2>循环不是免费的</h2>
+  <p class="body">同一个任务,一问一答 vs 十轮循环:</p>
+  <div class="hero-row">
+    <div><div class="dim" style="font-size:13px">一问一答</div><div class="big">1×</div></div>
+    <div class="arrow">→</div>
+    <div><div class="dim" style="font-size:13px">十轮,每轮带全量历史</div><div class="big bad">~55×</div></div>
+  </div>
+  <div class="body"><p>第 n 轮的输入包含前 n−1 轮的全部内容,所以输入 token 量是
+  <strong>O(n²)</strong> 而不是 O(n)。十轮就是 1+2+…+10 = 55 倍。</p></div>
+  <div class="note">这就是为什么 KV cache 复用和上下文压缩不是优化项,是<strong>可行性前提</strong>。</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">06 · 反方</div>
+  <h2>什么时候不该做成 agent</h2>
+  <ul>
+    <li class="no">步骤固定、分支可枚举 —— 写个状态机,便宜一百倍且可测。</li>
+    <li class="no">错一次就不可逆(转账、删库、发对外邮件)—— 循环的价值在于自我纠错,而这类动作没有纠错窗口。</li>
+    <li class="no">延迟敏感(&lt; 1 秒)—— 一轮推理就把预算吃掉了。</li>
+    <li class="yes">目标清楚但路径不定、失败可重试、有廉价的验证手段 —— 这三条同时成立才值得上 agent。</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="kicker">07 · 收束</div>
+  <h2>三句话</h2>
+  <div class="body">
+    <p><strong>一、</strong>Agent = 模型 + 工具 + 循环。聪明的那部分在模型,能干活的那部分在外壳。</p>
+    <p><strong>二、</strong>工具调用没有魔法,它是模型按格式续写的一段文本,由外壳去执行。</p>
+    <p><strong>三、</strong>循环的成本是 O(n²),所以上下文怎么管,决定了它能跑多远。</p>
+  </div>
+</section>

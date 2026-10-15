@@ -1,0 +1,249 @@
+/* ============================================================================
+   r:slide 视觉系统 —— CMU 11-768 lecture 风格(2026-09-19 改版)
+   参考对象:CMU 11-768 Lecture 01「What Are Agents?」(Fried & Neubig, 2026-08-25)
+   他的选择:方案 B(整套换皮到 CMU 讲台风)+「我们自己额外研发一套 CMU dark 版」。
+
+   两条不可妥协的量:
+   1) light 是默认。dark 是我们自己配的一套,不是把颜色取反 —— 见 [data-theme="dark"] 那节的注释。
+   2) 正文实测落在 24-30px(1070×1400 竖屏下量)。低于 24 他说小,高于 32 他说「跟老人机一样」。
+      这条由 deck.js 的 fit() 用 TARGET_BODY 保证,不是靠这里的 clamp 上限。
+   ========================================================================== */
+
+:root{
+  /* ---- light(默认,CMU 原作的配色)---- */
+  --bg:#ffffff; --bg2:#f4f5f7; --fg:#1a1d21; --fg2:#000;
+  --dim:#5f6875; --dim2:#9aa2ad; --line:#e6e8ec;
+  --acc:#c41230;   /* CMU cardinal —— 全篇唯一主色:章节号、栏标题、强调、焦点 */
+  --acc2:#1f5fbf;  /* 次色,只在图里用,正文不用(判据 9:只有两个颜色在干活) */
+  --ok:#1a7f4b; --warn:#9a6206; --bad:#b3122c;   /* 纯语义色,不当 accent 用 */
+  --on-acc:#ffffff;
+  --code-bg:#f4f5f7; --code-fg:#1a1d21; --th-bg:#f4f5f7; --hl-bg:#fdeef1;
+  --c-cm:#6e7781; --c-st:#0a3069; --c-nu:#0550ae; --c-kw:#cf222e; --c-fn:#8250df; --c-ct:#0550ae;
+  --note-bg:#fdf6e9; --note-fg:#5a4526; --note2-bg:#eaf6ef; --note2-fg:#1e4d38;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --padx:clamp(26px,5.2vw,78px);
+}
+
+/* ---- CMU dark:我们自己配的一版,不是把 light 取反 ----------------------------
+   三条设计约束(别随手改成别的值):
+   1) 底不用纯黑。#14161a 是 CMU 那个墨色 #1a1d21 的同族深色 —— 同一条色相线上
+      往下走,换主题时不会有「换了一套牌子」的感觉。
+   2) cardinal #c41230 在深底上明度只有 ~28,直接放上去是一块发黑的暗红,压不住
+      也看不清。提到 #f05a72(明度 ~62)才拿得回 light 下那个「红在喊话」的关系。
+      这是重新配色,不是加个滤镜。
+   3) 正文 #edf0f4 不用纯白 —— 纯白在 #14161a 上对比 18:1,长时间读会晃。
+   -------------------------------------------------------------------------- */
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+  --bg:#14161a; --bg2:#1c1f25; --fg:#edf0f4; --fg2:#ffffff;
+  --dim:#99a2ae; --dim2:#79828f; --line:#2a2f37;
+  --acc:#f05a72; --acc2:#6aa6f2;
+  --ok:#5cc98d; --warn:#e0a458; --bad:#f0697f;
+  --on-acc:#14161a;
+  --code-bg:#1c1f25; --code-fg:#dfe6ef; --th-bg:#1c1f25; --hl-bg:#2a1a1e;
+  --c-cm:#8b949e; --c-st:#a5d6ff; --c-nu:#79c0ff; --c-kw:#ff7b72; --c-fn:#d2a8ff; --c-ct:#79c0ff;
+  --note-bg:#241d12; --note-fg:#e7d9c8; --note2-bg:#14241c; --note2-fg:#cfe8dc;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14161a; --bg2:#1c1f25; --fg:#edf0f4; --fg2:#ffffff;
+  --dim:#99a2ae; --dim2:#79828f; --line:#2a2f37;
+  --acc:#f05a72; --acc2:#6aa6f2;
+  --ok:#5cc98d; --warn:#e0a458; --bad:#f0697f;
+  --on-acc:#14161a;
+  --code-bg:#1c1f25; --code-fg:#dfe6ef; --th-bg:#1c1f25; --hl-bg:#2a1a1e;
+  --c-cm:#8b949e; --c-st:#a5d6ff; --c-nu:#79c0ff; --c-kw:#ff7b72; --c-fn:#d2a8ff; --c-ct:#79c0ff;
+  --note-bg:#241d12; --note-fg:#e7d9c8; --note2-bg:#14241c; --note2-fg:#cfe8dc;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);overflow:hidden;
+  -webkit-font-smoothing:antialiased}
+#deck{height:100%;width:100%;position:relative}
+
+/* ---- 固定基线(判据 2)-------------------------------------------------------
+   原来是 justify-content:center —— 内容少的页标题就往下掉,翻页时标题在跳。
+   CMU 那份 39 页里 eyebrow / 标题 / 正文起点的 y 坐标每页完全一样,翻页时只有
+   标题下面的内容在换。所以这里一律 flex-start,只有封面 .cover 例外。 */
+.slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:flex-start;
+  padding:clamp(24px,4.6vh,54px) var(--padx) clamp(44px,7vh,62px);overflow-y:auto}
+.slide.on{display:flex;animation:in .28s cubic-bezier(.2,.7,.3,1)}
+.slide.cover{justify-content:center}
+/* flex item 默认 flex-shrink:1 —— 内容一多 pre/table/.stack 会被压扁并长出内部滚动条,
+   代码被切掉半行,而 .slide 的 scrollHeight 仍等于 clientHeight,溢出检测测不出来。 */
+.slide>*{flex:none}
+/* 自动缩放:见 deck.js fit()。用 zoom 而非 transform —— zoom 真正参与布局。 */
+.slide{zoom:var(--k,1)}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---- eyebrow 面包屑(判据 1)------------------------------------------------
+   CMU 写成 `03 · CAPABILITY 1 / 6`:既是章节号,也是「同一个版式的第几页」。
+   后半截由 deck.js 自动补 —— 同一 kicker 文案连着出现多页时自动加 ` · n / N`。 */
+.kicker,.eyebrow{font-family:var(--sans);font-size:clamp(11.5px,1.05vw,14px);
+  letter-spacing:.17em;text-transform:uppercase;color:var(--acc);font-weight:800;
+  margin-bottom:clamp(10px,1.6vh,18px);flex:none}
+.kicker .seq{color:var(--acc);opacity:.72;font-weight:700}
+
+h1{font-size:clamp(34px,5.6vw,66px);line-height:1.1;letter-spacing:-.025em;font-weight:800;flex:none}
+h2{font-size:clamp(27px,4.1vw,52px);line-height:1.15;letter-spacing:-.022em;font-weight:800;
+  margin-bottom:clamp(18px,3.2vh,34px);flex:none}
+.lead{font-size:clamp(18px,2.1vw,26px);line-height:1.6;color:var(--dim);max-width:60ch}
+.body{font-size:clamp(16px,1.75vw,22px);line-height:1.75;max-width:68ch}
+.body p+p{margin-top:16px}
+.body strong{color:var(--fg2);font-weight:700}
+/* 判据 9:强调用主色,不再用第三个颜色。中文没有真斜体,所以 em 不倾斜。 */
+em{color:var(--acc);font-style:normal;font-weight:700}
+.bad{color:var(--bad)} .warn{color:var(--warn)} .ok{color:var(--ok)} .dim{color:var(--dim)}
+
+code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);border:1px solid var(--line);
+  padding:2px 6px;border-radius:5px;color:var(--code-fg)}
+/* CMU 的代码块没有左侧色条,就是一块浅灰底。 */
+pre{font-family:var(--mono);font-size:clamp(13px,1.25vw,17px);line-height:1.65;background:var(--bg2);
+  border:1px solid var(--line);border-radius:8px;padding:16px 20px;margin:16px 0;
+  overflow-x:auto;color:var(--code-fg)}
+/* 代码着色:只认注释/字符串/数字/关键字四类。
+   刻意不用正规语法高亮器 —— deck 里的代码是伪代码,混中文标识符,
+   语法解析器会在这种输入上给噪声。也刻意避开红色:红是 --acc 的专属(判据 9)。 */
+pre .c-cm{color:var(--c-cm)}
+pre .c-st{color:var(--c-st)}
+pre .c-nu{color:var(--c-nu)}
+pre .c-kw{color:var(--c-kw);font-weight:600}
+pre .c-fn{color:var(--c-fn)}
+pre .c-ct{color:var(--c-ct)}
+
+/* ---- 列表:▪ 方块 bullet(判据 4)------------------------------------------
+   CMU 的 bullet 是墨色小方块,不是彩色破折号 —— 彩色 bullet 会跟红色标题抢注意力。 */
+ul{list-style:none;margin:clamp(10px,1.8vh,20px) 0}
+li{font-size:clamp(16px,1.7vw,22px);line-height:1.62;padding:7px 0 7px 26px;position:relative;max-width:68ch}
+li::before{content:"▪";position:absolute;left:0;top:6px;color:var(--fg);font-size:.72em}
+li.no::before{content:"✕";color:var(--bad);font-family:var(--mono);top:7px}
+li.yes::before{content:"✓";color:var(--ok);font-family:var(--mono);top:7px}
+ol{counter-reset:n;list-style:none;margin:clamp(10px,1.8vh,20px) 0}
+ol li{padding-left:42px}
+ol li::before{counter-increment:n;content:counter(n) ".";position:absolute;left:0;top:7px;
+  width:30px;text-align:right;color:var(--fg);font-family:var(--sans);font-weight:700;font-size:.95em;background:none}
+
+table{border-collapse:collapse;margin:18px 0;font-size:clamp(14px,1.5vw,19px)}
+th,td{border:1px solid var(--line);padding:10px 18px;text-align:left}
+th{background:var(--th-bg);color:var(--dim);font-family:var(--sans);font-size:.8em;
+  font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+td{font-family:var(--mono);color:var(--code-fg)}
+
+/* ---- 双栏对照 archetype(判据 4)-------------------------------------------
+   CMU 全篇复用 10 次以上:红色栏标题 + ▪ 短句,每句一个意思、句末带句号。 */
+.cols{display:flex;gap:clamp(18px,3.4vw,52px);flex-wrap:wrap;margin-top:4px}
+.col{flex:1;min-width:250px}
+.cols h3,.col h3,.colh{font-size:clamp(19px,2.3vw,28px);font-weight:800;color:var(--acc);
+  letter-spacing:-.015em;margin-bottom:6px}
+.cols ul,.col ul{margin-top:4px}
+
+/* ---- 药丸条 pipeline(判据 5)----------------------------------------------
+   CMU 的机制图只有这一种形状,全篇复用 12 次:浅灰圆角条里一串圆形节点,
+   标签在节点正下方,焦点节点换成红框的代码卡片。
+   这条取代「每张图现画一个 SVG」—— 页页不一样的图等于没有图式。 */
+.pipe{display:flex;align-items:flex-start;justify-content:center;gap:clamp(6px,1.2vw,14px);
+  background:var(--bg2);border:1px solid var(--line);border-radius:clamp(16px,2vw,26px);
+  padding:clamp(14px,2vh,22px) clamp(16px,2.4vw,32px);margin:clamp(14px,2.4vh,26px) 0;align-self:center;
+  max-width:100%;flex-wrap:wrap}
+.pipe.dash{border-style:dashed;border-color:var(--acc2);background:transparent}
+.node{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:clamp(72px,9vw,112px)}
+.node .ic{width:clamp(40px,4.6vw,60px);height:clamp(40px,4.6vw,60px);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-family:var(--mono);
+  font-size:clamp(14px,1.6vw,20px);font-weight:700;flex:none}
+.node .ic.r{background:var(--acc);color:var(--on-acc)}          /* 主色实心 */
+.node .ic.b{background:var(--acc2);color:#fff}                   /* 次色实心 */
+.node .ic.o{background:transparent;border:2px solid var(--acc2);color:var(--acc2)}  /* 空心 */
+.node .ic.k{background:var(--fg);color:var(--bg)}                /* 墨色实心 = 模型 */
+.node b{font-size:clamp(13px,1.35vw,17px);font-weight:700;text-align:center}
+.arw{align-self:center;color:var(--dim2);font-size:clamp(15px,1.6vw,20px);
+  margin-top:clamp(14px,1.7vw,22px);flex:none}
+/* 焦点卡片:CMU 用它标「这一步现在在讲什么」 */
+.chip{border:2px solid var(--acc);background:var(--hl-bg);border-radius:12px;
+  padding:10px 16px;text-align:center;min-width:0}
+.chip b{display:block;font-family:var(--mono);font-size:clamp(13px,1.35vw,17px);color:var(--fg)}
+.chip small{display:block;font-family:var(--mono);font-size:clamp(11px,1.15vw,14px);color:var(--dim);margin-top:3px}
+
+/* ---- 卡片网格(判据 6):浅灰底 + 顶部一条红实线 + 序号 -------------------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));
+  gap:clamp(12px,1.8vw,22px);margin:clamp(12px,2.2vh,24px) 0}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))}
+.gcard{background:var(--bg2);border-top:4px solid var(--acc);padding:clamp(14px,2vh,22px) clamp(14px,1.8vw,22px)}
+.gcard .num{font-family:var(--sans);font-size:clamp(12px,1.15vw,15px);letter-spacing:.16em;
+  color:var(--acc);font-weight:800;margin-bottom:6px}
+.gcard h3{font-size:clamp(17px,1.9vw,24px);font-weight:800;color:var(--acc);
+  letter-spacing:-.015em;margin-bottom:10px}
+.gcard p,.gcard li{font-size:clamp(14px,1.5vw,19px);line-height:1.55;color:var(--fg);max-width:none}
+.gcard li{padding:3px 0 3px 20px}
+
+/* ---- 代码成对展示(判据 11):原始 → 渲染后 -------------------------------- */
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));
+  gap:clamp(14px,2vw,28px);margin:clamp(10px,1.8vh,20px) 0}
+.plabel{font-size:clamp(13px,1.3vw,17px);font-weight:800;color:var(--acc);margin:10px 0 0}
+.plabel code{background:none;border:none;padding:0;color:var(--dim);font-weight:400}
+
+/* ---- 出处行(判据 7):固定左下角 -------------------------------------------
+   position:absolute 是故意的 —— 走正常流会被 fit() 的高度测量算进去,
+   airy 页就再也留不出底部空白。deck.js 的 natH() 对应地跳过 absolute 子元素。 */
+.cite{position:absolute;left:var(--padx);bottom:clamp(16px,2.4vh,26px);
+  font-size:clamp(11.5px,1.15vw,14.5px);font-weight:700;color:var(--fg);
+  border-bottom:1.5px dashed var(--dim2);padding-bottom:2px;max-width:70%}
+.cite a{color:inherit;text-decoration:none}
+
+/* ---- 封面:标题压左,下面一条细横线分开「主题 · 讲者」 ---------------------- */
+.rule{border:0;border-top:1px solid var(--line);margin:clamp(20px,3.4vh,36px) 0 clamp(14px,2.2vh,22px);
+  max-width:760px}
+.meta{display:flex;gap:clamp(16px,2.6vw,34px);align-items:center;flex-wrap:wrap}
+.meta .who{font-size:clamp(15px,1.7vw,21px);font-weight:700}
+.meta .what{font-size:clamp(13px,1.4vw,17px);color:var(--dim)}
+
+/* ---- 保留下来的旧版式(老 deck 的内容还在用,不要删)------------------------ */
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:20px 22px}
+.card h3{font-size:clamp(16px,1.6vw,20px);margin-bottom:10px;font-weight:700}
+.card p{font-size:clamp(15px,1.5vw,19px);line-height:1.6;color:var(--dim)}
+.big{font-family:var(--mono);font-size:clamp(30px,5.5vw,68px);font-weight:700;letter-spacing:-.03em;line-height:1}
+.arrow{font-family:var(--mono);color:var(--dim2);font-size:clamp(20px,3vw,34px);padding:0 6px}
+.hero-row{display:flex;align-items:center;gap:clamp(10px,2.5vw,34px);flex-wrap:wrap;margin:22px 0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;
+  margin:0 8px;font-family:var(--mono)}
+.frac .num{padding:0 10px 5px}
+.frac .den{padding:5px 10px 0;border-top:1.5px solid var(--fg)}
+.eq{font-family:var(--mono);font-size:clamp(16px,1.9vw,24px);display:flex;align-items:center;
+  flex-wrap:wrap;justify-content:center;background:var(--bg2);border:1px solid var(--line);
+  border-radius:10px;padding:24px 20px;margin:20px 0}
+.stack{display:flex;flex-direction:column;gap:9px;margin:20px 0;max-width:660px}
+.layer{border:1px solid var(--line);border-radius:9px;padding:14px 20px;background:var(--bg2);
+  display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.layer b{font-family:var(--mono);font-size:clamp(14px,1.5vw,18px);color:var(--fg2);font-weight:700}
+.layer span{font-size:clamp(13.5px,1.4vw,17px);color:var(--dim);text-align:right}
+.layer.hl{border-color:var(--acc);background:var(--hl-bg)}
+.note{border-left:3px solid var(--warn);background:var(--note-bg);padding:14px 20px;border-radius:0 8px 8px 0;
+  margin:18px 0;font-size:clamp(15px,1.55vw,20px);line-height:1.65;color:var(--note-fg);max-width:68ch}
+.note.acc{border-color:var(--ok);background:var(--note2-bg);color:var(--note2-fg)}
+
+/* ---- 内联 SVG 图元(还留着,但机制图优先用 .pipe)----------------------------
+   ⚠️ 覆盖颜色/线宽必须用 inline style,不能用 presentation attribute:
+      ✗ <rect class="bx" stroke="var(--acc)">      ← 无效,输给下面的 class 规则
+      ✓ <rect class="bx" style="stroke:var(--acc)"> ← 有效
+   原因:SVG presentation attribute 的优先级低于任何 CSS 声明。 */
+.fig{width:100%;max-width:820px;height:auto;margin:12px 0}
+.fig text{font-family:var(--mono);fill:var(--fg)}
+.fig .lbl{fill:var(--dim);font-size:16px}
+.fig .sm{font-size:14.5px}
+.fig .bx{fill:var(--bg2);stroke:var(--line);stroke-width:1.4}
+.fig .bxa{fill:var(--hl-bg);stroke:var(--acc);stroke-width:1.6}
+.fig .ln{stroke:var(--dim2);stroke-width:1.4;fill:none}
+.fig .la{stroke:var(--acc);stroke-width:1.8;fill:none}
+
+.spacer{flex:1;min-height:10px}
+footer{position:fixed;left:0;right:0;bottom:0;height:40px;display:flex;align-items:center;
+  justify-content:space-between;padding:0 clamp(16px,3vw,30px);font-family:var(--sans);
+  font-size:12px;color:var(--dim2);background:linear-gradient(transparent,var(--bg) 60%);pointer-events:none}
+footer .t{color:var(--dim2)}
+#bar{position:fixed;top:0;left:0;height:3px;background:var(--acc);transition:width .28s ease;z-index:9}
+.nav{pointer-events:auto;display:flex;gap:6px}
+.nav button{background:var(--bg2);border:1px solid var(--line);color:var(--dim);width:30px;height:26px;
+  border-radius:6px;cursor:pointer;font-size:13px;font-family:var(--mono)}
+.nav button:hover{border-color:var(--acc);color:var(--acc)}
+@media(max-width:640px){ .slide{padding:26px 20px 60px} table{font-size:12px} th,td{padding:7px 10px} }

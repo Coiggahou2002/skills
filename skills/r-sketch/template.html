@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* ?theme=light|dark pins the theme (PR screenshots use ?theme=light) */var t=new URLSearchParams(location.search).get("theme");if(t)document.documentElement.dataset.theme=t</script>
+<title>KVM Firecracker Sketch</title>
+<style>
+:root{--paper:#fbfbf8;--ink:#1d1d1d;--dim:#6b6b6b;
+  --fc:#ffe3e3;--guest:#dbeafe;--kern:#dcfce7;--cpu:#fef3c7;--acc:#e03131;--acc2:#1971c2}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#1b1c1f;--ink:#e9e9e9;--dim:#a0a0a0;--fc:#4a2528;--guest:#1e3150;--kern:#1c3a28;--cpu:#43391a;--acc:#ff6b6b;--acc2:#74c0fc}}
+:root[data-theme="dark"]{--paper:#1b1c1f;--ink:#e9e9e9;--dim:#a0a0a0;--fc:#4a2528;--guest:#1e3150;--kern:#1c3a28;--cpu:#43391a;--acc:#ff6b6b;--acc2:#74c0fc}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Chalkboard SE","Comic Sans MS",cursive;font-weight:300}
+main{max-width:980px;margin:0 auto;padding:20px 16px}
+h1{font-size:24px;margin:4px 0 12px;font-weight:400}
+svg{width:100%;height:auto;display:block}
+svg text{font-family:"Chalkboard SE","Comic Sans MS",cursive;font-weight:300;fill:var(--ink)}
+.box{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round}
+.dash{stroke-dasharray:9 7}
+.arr{stroke:var(--acc);stroke-width:2.6;fill:none;marker-end:url(#h)}
+.arr2{stroke:var(--acc2);stroke-width:2.6;fill:none;marker-end:url(#h2)}
+.t1{font-size:21px;font-weight:400}
+.t2{font-size:17px}
+.t3{font-size:15px;fill:var(--dim)}
+.al{font-size:16px;fill:var(--acc)}
+.al2{font-size:16px;fill:var(--acc2)}
+</style>
+</head>
+<body>
+<main>
+<h1>Who does what: host, kernel, KVM, Firecracker, guest</h1>
+<svg viewBox="0 0 900 760" role="img" aria-label="KVM and Firecracker sketch">
+  <defs>
+    <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+    <marker id="h" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--acc)"/></marker>
+    <marker id="h2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--acc2)"/></marker>
+  </defs>
+  <g filter="url(#rough)">
+    <!-- host outline -->
+    <rect class="box dash" x="18" y="18" width="864" height="724" rx="18" style="fill:none"/>
+    <text class="t1" x="36" y="50">HOST = the real machine</text>
+
+    <!-- firecracker process -->
+    <rect class="box" x="50" y="70" width="470" height="360" rx="14" style="fill:var(--fc)"/>
+    <text class="t1" x="68" y="100">Firecracker (a normal process)</text>
+    <rect class="box" x="70" y="120" width="190" height="66" rx="10" style="fill:var(--paper)"/>
+    <text class="t2" x="84" y="148">VMM thread</text>
+    <text class="t3" x="84" y="171">fakes disk / network</text>
+    <rect class="box" x="290" y="120" width="210" height="66" rx="10" style="fill:var(--paper)"/>
+    <text class="t2" x="304" y="148">vCPU thread</text>
+    <text class="t3" x="304" y="171">loop: ioctl(KVM_RUN)</text>
+
+    <!-- guest -->
+    <rect class="box dash" x="70" y="220" width="430" height="190" rx="12" style="fill:var(--guest)"/>
+    <text class="t1" x="200" y="256">GUEST VM  (CPU in guest mode)</text>
+    <rect class="box" x="92" y="272" width="170" height="56" rx="10" style="fill:var(--paper)"/>
+    <text class="t2" x="112" y="306">guest kernel</text>
+    <rect class="box" x="300" y="272" width="180" height="56" rx="10" style="fill:var(--paper)"/>
+    <text class="t2" x="330" y="306">npm test, bash…</text>
+    <text class="t3" x="92" y="360">math, loops, memory, its own syscalls</text>
+    <text class="t3" x="92" y="382">→ run at full speed, nobody watching</text>
+
+    <!-- side note -->
+    <rect class="box" x="560" y="90" width="300" height="190" rx="12" style="fill:var(--paper)"/>
+    <text class="t1" x="578" y="122">What makes guest stop?</text>
+    <text class="t2" x="578" y="158">1. touch a device</text>
+    <text class="t2" x="578" y="190">2. ask / change the real CPU</text>
+    <text class="t2" x="578" y="222">3. touch memory not given yet</text>
+    <text class="t3" x="578" y="256">→ that is a "VM exit"</text>
+
+    <!-- host kernel -->
+    <rect class="box" x="50" y="470" width="810" height="116" rx="14" style="fill:var(--kern)"/>
+    <text class="t1" x="68" y="500">Host Linux kernel</text>
+    <text class="t3" x="68" y="524">scheduling, memory, network…</text>
+    <rect class="box" x="330" y="494" width="210" height="72" rx="10" style="fill:var(--paper)"/>
+    <text class="t1" x="400" y="528">KVM</text>
+    <text class="t3" x="342" y="552">handles mem / CPU exits</text>
+
+    <!-- cpu -->
+    <rect class="box" x="50" y="626" width="810" height="100" rx="14" style="fill:var(--cpu)"/>
+    <text class="t1" x="68" y="656">CPU with VT-x</text>
+    <text class="t3" x="68" y="680">guest mode + auto exits</text>
+    <rect class="box" x="330" y="644" width="210" height="64" rx="10" style="fill:var(--paper)"/>
+    <text class="t2" x="354" y="672">VMCS</text>
+    <text class="t3" x="354" y="694">the "stop list"</text>
+  </g>
+
+  <!-- arrows: the loop -->
+  <path class="arr" d="M300,188 C282,240 280,420 340,492"/>
+  <text class="al" x="326" y="462">① ioctl(KVM_RUN)</text>
+
+  <path class="arr" d="M420,568 L420,642"/>
+  <text class="al" x="430" y="610">② VMRESUME</text>
+
+  <path class="arr" d="M545,676 C760,650 760,400 505,370"/>
+  <text class="al" x="700" y="560">③ run the guest</text>
+
+  <path class="arr" d="M200,410 C210,450 260,500 328,520"/>
+  <text class="al" x="60" y="452">④ touches device → VM exit</text>
+
+  <path class="arr" d="M540,510 C600,420 590,200 503,150"/>
+  <text class="al" x="575" y="330">⑤ KVM_RUN returns</text>
+
+  <path class="arr2" d="M100,188 L100,270"/>
+  <text class="al2" x="108" y="212">⑥ fake answer</text>
+</svg>
+<p style="font-size:15px;color:var(--dim)">Loop: ① Firecracker asks KVM to run → ② KVM tells the CPU to enter guest mode → ③ guest runs full speed → ④ guest touches a device, CPU stops it → ⑤ KVM hands it back to Firecracker → ⑥ Firecracker fakes the device, then goes back to ①.</p>
+</main>
+</body>
+</html>
