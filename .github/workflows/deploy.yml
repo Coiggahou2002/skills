@@ -1,0 +1,28 @@
+name: deploy
+# Builds the catalog site and uploads it to Railway, which serves it at the custom domain.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+        working-directory: site
+      - run: npm run build
+        working-directory: site
+      # RAILWAY_TOKEN is a project token scoped to the site's Railway project.
+      - run: npx -y @railway/cli@5.91.2 up . --path-as-root --service web --ci
+        working-directory: site/dist
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
