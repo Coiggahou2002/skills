@@ -10,7 +10,7 @@ metadata:
 
 # Repo audit
 
-Judges a repository's engineering maturity from twelve angles at once and says what to fix first. It reads; it changes no code.
+Judges a repository's engineering maturity from twelve angles at once and says what to fix first. It reads; it changes no code. It writes its report to `repo-audit-<date>.md` in a temporary folder by default.
 
 ## The audits
 
@@ -37,7 +37,7 @@ If one of these skills is missing beside this one, install the whole family from
 
 1. **Fix the scope.** Name the repository, the commit (`git rev-parse --short HEAD`) and what is excluded (vendored, generated). Find the project's **stage**: prototype, internal tool, product with users, or platform that others build on. Infer it from the repo and its docs; if it is unclear, ask the human in one question, because the stage sets the bar.
 2. **Map the repository once.** Run `python3 scripts/repo_map.py <repo>` from this skill's folder and keep its output. Every audit starts from this map instead of scanning the repository again, so they all describe the same repository.
-3. **Run the audits in parallel.** Spawn one subagent per audit. Give each the repository path, the map, the stage, and the path of its audit's `SKILL.md`, and ask for its result in the shape under [Audit result](#audit-result). If the host cannot spawn subagents, run the audits one after another. An audit that does not apply (no build step, no CI at all) still returns, with its level and one line saying why.
+3. **Run the audits in parallel.** Spawn one subagent per audit. Give each the repository path, the map, the stage, and the path of its audit's `SKILL.md`, and ask for its result in the shape under [Audit result](#audit-result). If the host cannot spawn subagents, run the audits one after another. An audit that does not apply (no build step, no CI at all) returns `Level n/a` and one line saying why.
 4. **Verify before you grade.** For every finding that sets a level of 1 or 2, or that you will rank in the top five, open the cited file or rerun the cited command yourself. Correct or drop what does not hold. A subagent reports a wrong finding in the same confident tone as a right one.
 5. **Grade, rank and write the report** in the shape under [Report](#report). If an earlier report for this repository exists, compare and say what moved.
 
@@ -53,7 +53,7 @@ One scale for every audit. Each audit skill says what each level looks like in i
 | 4 Senior | a senior engineer | Rules are enforced by machines, and a change stays local. |
 | 5 Staff | a staff engineer, or a strong team | A newcomer or an agent can change it safely on day one, and feedback comes in minutes. |
 
-**Overall level:** the median of the audits that apply, rounded down, with the lowest audit named beside it. One weak dimension can sink a project, so never let the average hide it.
+**Overall level:** the median of the audits that apply, rounded down, leaving out every `n/a` audit, with the lowest audit named beside it. One weak dimension can sink a project, so never let the average hide it.
 
 **Bar for the stage:** prototype 2, internal tool 3, product with users 4, platform others build on 5. Two exceptions: secrets-audit and failure-audit need 4 at every stage that touches real credentials or real users.
 
@@ -70,6 +70,8 @@ To reach the next level:
 Not checked: <what and why, or "nothing">
 ```
 
+An audit that does not apply returns only `### <audit>: Level n/a` and one line saying why.
+
 ## Report
 
 ```
@@ -78,7 +80,7 @@ Stage: <stage> (<how you know>).
 Reads like: <level name> engineer (overall <n>; lowest: <audit> at <n>).
 For this stage: enough | not enough, because <audits below the bar>.
 
-| Audit | Level | Bar | Why, in one line |
+| Audit | Level (or n/a) | Bar | Why, in one line |
 |---|---|---|---|
 
 Fix first (at most five, ranked by value for the cost):
@@ -87,7 +89,7 @@ Fix first (at most five, ranked by value for the cost):
 Not checked: <audits skipped and why>.
 ```
 
-Put the twelve audit results below it as an appendix. Write the report to a file the human can open, by default `repo-audit-<date>.md` in a temporary folder, and give its path.
+Put the twelve audit results below it as an appendix. Write the report to a file the human can open, at the location set at the top, and give its path.
 
 ## Not this skill
 

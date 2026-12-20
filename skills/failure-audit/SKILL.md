@@ -13,7 +13,7 @@ metadata:
 
 Checks whether errors are surfaced instead of swallowed, and whether a failure in production would be noticed. Read only.
 
-Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this audit runs alone, make the map with that skill's step 2.
+Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this audit runs alone, make it by running `python3 ../repo-audit/scripts/repo_map.py <repo>` from this skill's folder.
 
 ## Steps
 

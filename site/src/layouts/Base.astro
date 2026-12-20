@@ -95,12 +95,32 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
             e.preventDefault();
           });
         }
+        // Rendered HTML files: size each frame to its page and keep its theme in step with the site's.
+        const frames = () => document.querySelectorAll('iframe.frame');
+        const themeTo = (w) => w.postMessage({ rsTheme: root.dataset.theme || '' }, '*');
+        addEventListener('message', (e) => {
+          if (!e.data || e.data.rsFrame !== 1) return;
+          for (const f of frames()) if (f.contentWindow === e.source) {
+            const h = Math.min(Math.max(Number(e.data.h) || 0, 120), 2400);
+            if (f.dataset.h !== String(h)) { f.dataset.h = String(h); f.style.height = `${h}px`; }
+            if (!f.dataset.themed) { f.dataset.themed = '1'; themeTo(f.contentWindow); }
+          }
+        });
+        new MutationObserver(() => { for (const f of frames()) if (f.contentWindow) themeTo(f.contentWindow); })
+          .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
         if (location.hash.startsWith('#file=')) openFile(decodeURIComponent(location.hash.slice(6)));
         document.addEventListener('click', (e) => {
           const link = e.target.closest('a[href^="#file="]');
           if (link && openFile(decodeURIComponent(link.getAttribute('href').slice(6)))) {
             e.preventDefault();
             history.replaceState(null, '', link.getAttribute('href'));
+            return;
+          }
+          const show = e.target.closest('.render [data-show]');
+          if (show) {
+            const r = show.closest('.render');
+            r.dataset.view = show.dataset.show;
+            for (const b of r.querySelectorAll('[data-show]')) b.setAttribute('aria-pressed', String(b === show));
             return;
           }
           const el = e.target.closest('[data-tab],[data-copy],[data-set-lang],[data-set-theme]');

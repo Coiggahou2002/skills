@@ -12,14 +12,16 @@ metadata:
 
 A visible change is not done when the code compiles. It is done when you have seen it rendered and the human can see it in one click.
 
+Screenshots go to `OUT_DIR`, default `./ui-proof/` in the current project.
+
 ## Steps
 
-1. **Capture before and after** of the same screen, in the same state, with real data rather than placeholders. Take the "before" first, from the unchanged version.
+1. **Capture before and after** of the same screen, in the same state, with real data rather than placeholders. Take the "before" first, from the unchanged version. If the edit is already made, take it from the base branch in a second checkout, from a stash, or from the live site.
 2. **Check more than one width**: at least a phone width (around 390 px) and a desktop width (around 1440 px), plus the width where the layout changes. Check both themes when the product has a dark mode.
 3. **Look for what breaks quietly**: horizontal scrolling (the page's scroll width must not exceed its client width), text overflowing or truncated, wrapped buttons, and layout that jumps while loading.
 4. **Measure alignment, do not eyeball it.** Where an icon, avatar or logo sits beside text, measure the vertical centre of each in the browser (the icon's bounding box, and a range over the text node) and accept a difference of at most 1 px, at every text size the product offers. A common cause: an icon wrapped in an extra inline element sits on the text baseline; make the icon a direct flex child.
 5. **Reproduce the reported case.** When the change fixes a reported problem, open the exact screen and moment from the report and show it fixed there, not on a nearby screen.
-6. **Hand it over**: the direct link to the changed screen, already signed in if it needs a login, the after screenshot beside the before, and one line of "click X, you should see Y".
+6. **Hand it over**: the direct link to the changed screen, already signed in if it needs a login (step 6 of [parallel-stacks](../parallel-stacks/SKILL.md) shows how), the after screenshot beside the before, and one line of "click X, you should see Y".
 
 ## Output
 

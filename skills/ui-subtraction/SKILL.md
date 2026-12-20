@@ -1,6 +1,6 @@
 ---
 name: ui-subtraction
-description: "Apply when designing or reviewing any screen, card, dialog, page or message a person will look at. Remove every line, label, badge and decoration that adds nothing or repeats what the layout already says, never say the same thing twice, and never use emoji as icons unless the human asked for them."
+description: "Apply when designing or reviewing any screen, card, dialog, page or message shown inside the product. Remove every line, label, badge and decoration that adds nothing or repeats what the layout already says, never say the same thing twice, and never use emoji as icons unless the human asked for them."
 license: MIT
 metadata:
   category: visual

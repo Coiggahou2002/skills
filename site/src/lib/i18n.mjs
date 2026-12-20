@@ -21,4 +21,6 @@ export const S = {
   familyNote: { en: (n) => `Installs it with the ${n} skills it runs.`, zh: (n) => `连同它调度的 ${n} 个 skill 一起装。` },
   copy: { en: 'Copy', zh: '复制' },
   binary: { en: 'Binary file, not shown.', zh: '二进制文件，不显示。' },
+  preview: { en: 'Preview', zh: '预览' },
+  source: { en: 'Source', zh: '源码' },
 };

@@ -12,6 +12,8 @@ metadata:
 
 A comment box, a mention picker or an empty state has been designed thousands of times, and the leading products have converged on answers their users already know. Read those answers before you draw. This is [look-before-you-build](../look-before-you-build/SKILL.md) applied to interfaces.
 
+Screenshots go to `OUT_DIR`, default `./survey/<component>/` in the current project.
+
 ## Steps
 
 1. **Name the component in generic terms**, not your product's: "inline citation", "@-mention picker", "empty inbox", not your feature name.

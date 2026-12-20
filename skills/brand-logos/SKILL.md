@@ -50,14 +50,17 @@ sentence is noise.
    coloured mark.
 7. **Accessibility.** When the name is printed next to the logo, the image is decoration: `alt=""`.
    When the logo stands alone (an icon-only button), the alt text is the product name.
-8. **Report** each brand with the file used, its source URL and any fallback (company mark instead of
-   product mark, no dark variant).
 
-## Rules
+## Output
 
-- Never stand in a letter avatar, a coloured initial or a generic icon for a real brand. If no
+Per brand: the file used, its source URL, and any fallback (company mark instead of product mark, no
+dark variant, no official mark found).
+
+## Pitfalls
+
+- Standing in a letter avatar, a coloured initial or a generic icon for a real brand. If no
   official mark can be found, show the name alone and say which brand is missing.
-- Do not redraw, recolour, crop into a new shape or add effects to a mark. Follow the vendor's brand
+- Redrawing, recolouring, cropping into a new shape or adding effects to a mark. Follow the vendor's brand
   guidelines when it publishes them.
 - Use logos to identify the product only (nominative use). Do not arrange them to imply a partnership
   or endorsement that does not exist.

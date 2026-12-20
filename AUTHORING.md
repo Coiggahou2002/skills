@@ -32,6 +32,7 @@ names another published skill without linking it, or links one that is not publi
 name: brand-logos            # == folder name; lowercase, digits, hyphens; ≤ 64 chars
 description: "Use when … . <what it makes the agent do or produce>."   # ≤ 1024 chars, third person
 license: MIT
+compatibility: "Needs git and the gh CLI."   # optional; only when the skill needs a tool most hosts lack
 metadata:
   category: visual           # see Categories below
   parent: repo-audit         # only for a skill another skill runs as a part; see Families below
@@ -45,6 +46,9 @@ metadata:
 - `gives` and `zh` are written for a person, not the agent: the first line under the skill's name on
   the site, in English and Chinese. Say what the reader gets, not when it fires; the description
   already carries the trigger.
+- The description names the concrete situations it covers (the files, tasks or phrases that should
+  trigger it) rather than leaning on adjectives. Skills tend to under-trigger; a longer list of real
+  situations fixes that without hype. Say what it is not for when a near neighbour would also match.
 - Only the keys above. No `disable-model-invocation`, no harness-specific keys.
 
 ## Families
@@ -76,7 +80,8 @@ Short, imperative, no story.
 <One sentence: the rule.>
 
 - 3–6 bullets. Each is an action or a test the agent can apply, not a value statement.
-- Name the failure it prevents when that isn't obvious.
+- Name the failure it prevents when that isn't obvious. A bullet may carry half a sentence of why;
+  the agent follows a reason better than a capitalised MUST.
 
 <Optional: one "Not this:" line naming the tempting wrong move.>
 ```
@@ -103,7 +108,9 @@ Target 80–220 words; a table of examples may add to that. A rule that needs mo
   "the CI system". When a concrete tool helps, give it as an example ("for example `gh`"), never as a requirement.
 - Where the skill writes files, the location is a parameter with a default under the current project or a
   temp folder, stated once at the top.
-- Templates and scripts ship inside the skill folder and are referenced by relative path.
+- Templates and scripts ship inside the skill folder and are referenced by relative path. Reference
+  documents the agent reads on demand go under `references/`; scripts under `scripts/`.
+- No eval files in the skill folder. Test prompts, when kept, live outside the published pack.
 
 ## Harness-neutral wording
 

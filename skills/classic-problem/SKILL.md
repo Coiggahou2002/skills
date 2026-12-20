@@ -1,6 +1,6 @@
 ---
 name: classic-problem
-description: "Apply when designing a mechanism, or when a problem feels new and nothing seems reusable. Ask which classic computing problem it is a variant of and whether that problem already has an accepted solution; borrow that solution's shape and vocabulary before inventing one."
+description: "Apply when designing a mechanism that stores, moves, orders, retries, shares or decides something (sync, queues, locks, caches, permissions, schedulers), or when nothing seems reusable. Ask which classic computing problem it is a variant of and whether that problem already has an accepted solution; borrow that solution's shape and vocabulary before inventing one."
 license: MIT
 metadata:
   category: engineering

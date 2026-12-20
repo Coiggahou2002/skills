@@ -13,11 +13,11 @@ metadata:
 
 Finds the same job done separately in several modules, where one shared package would let a fix land once. Read only.
 
-Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this audit runs alone, make the map with that skill's step 2.
+Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this audit runs alone, make it by running `python3 ../repo-audit/scripts/repo_map.py <repo>` from this skill's folder.
 
 ## Steps
 
-1. **List the modules** that could share code: the apps, services and packages in the map. Duplication inside one module is noted but not graded here; this audit is about copies across modules.
+1. **List the modules** that could share code: the apps, services and packages in the map. Duplication inside one module is noted but not graded here; this audit is about copies across modules. With only one module there is nothing to compare; return `Level n/a` as [repo-audit](../repo-audit/SKILL.md#audit-result) defines.
 2. **Run a clone detector** over those modules together, so clones across them show up.
    - Most languages: `npx jscpd --min-tokens 50 --reporters console,json --output <temp folder> <path> <path> …`.
    - Java and other languages PMD supports: `pmd cpd --minimum-tokens 100 --dir <path> --dir <path> --language <language>`.
@@ -28,13 +28,13 @@ Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this au
    - a shared package in the same repository, used through the workspace or build tool;
    - types or a client generated from one schema (OpenAPI, protobuf, JSON Schema) instead of written twice by hand;
    - a maintained external library, in which case hand it to [wheel-audit](../wheel-audit/SKILL.md).
-   Name an owner, and state the cost: call sites to move, tests to merge, and how versions will be shared.
+   Name the owning module or team (from CODEOWNERS or the git history), and state the cost: call sites to move, tests to merge, and how versions will be shared.
 6. **Grade** on the scale in [repo-audit](../repo-audit/SKILL.md#levels):
 
 | Level | In this dimension |
 |---|---|
 | 1 | Code is copied between modules wholesale, whole files at a time. |
-| 2 | Several modules each have their own version of core helpers or clients, and the git history shows the same fix landing in more than one place. |
+| 2 | Several modules each have their own version of core helpers or clients, and the git history shows the same fix landing in more than one place (`git log --name-only --format='--%s'` shows fix subjects touching several modules). |
 | 3 | A shared package exists, but some modules still keep their own copies of things it covers, or client and server types are written twice by hand. |
 | 4 | Each cross-cutting job has one implementation in a shared package or generated code, and the clone detector finds no clones across modules above a small threshold. |
 | 5 | As 4, and the clone detector runs in CI with a threshold, so a new cross-module copy fails before it merges. |

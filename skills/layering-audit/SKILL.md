@@ -13,14 +13,14 @@ metadata:
 
 Checks that dependencies between modules flow one way: entry points on top, the core in the middle, infrastructure and vendors at the edge. Read only.
 
-Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this audit runs alone, make the map with that skill's step 2.
+Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this audit runs alone, make it by running `python3 ../repo-audit/scripts/repo_map.py <repo>` from this skill's folder.
 
 ## Steps
 
 1. **Pick the unit.** Use the folders or packages at the level where the team would draw boxes on a whiteboard, usually one or two levels under the source root. Ignore tests and generated code.
 2. **Build the graph** with a tool for the language; fall back to reading import lines only when none fits.
    - JavaScript and TypeScript: `npx madge --circular <src>` for cycles; dependency-cruiser for the full graph and for rules.
-   - Python: `pydeps <package> --show-cycles`; `lint-imports` when the project already declares import-linter contracts.
+   - Python: `pydeps <package> --show-cycles --noshow -o <temp>/deps.svg`; `lint-imports` when the project already declares import-linter contracts.
    - Go: the compiler already forbids import cycles between packages, so check direction only, with `go list -f '{{.ImportPath}}: {{join .Imports " "}}' ./...`.
    - Java and Kotlin: `jdeps -summary` on the build output; ArchUnit when the project has rules.
    - Rust: `cargo tree` between crates.
@@ -48,4 +48,5 @@ The audit result shape from [repo-audit](../repo-audit/SKILL.md#audit-result), f
 ## Not this skill
 
 - Whether folder names and placement make sense: that is [layout-audit](../layout-audit/SKILL.md).
+- The name and place of a catch-all module such as `utils` or `common` belong to [layout-audit](../layout-audit/SKILL.md); its import fan-in and fan-out belong here.
 - The same code written twice in different modules: that is [dup-audit](../dup-audit/SKILL.md).

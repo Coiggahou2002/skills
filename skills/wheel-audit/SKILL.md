@@ -17,9 +17,9 @@ Most hand-rolled code is fine. The findings worth a person's time are the ones w
 
 ## Steps
 
-1. **Fix the scope.** Name the repository, the commit, and what is out of scope (vendored code, generated code, tests). Record it at the top of the report.
+1. **Fix the scope.** When this runs inside a repo audit, use its scope. Otherwise do step 1 of [repo-audit](../repo-audit/SKILL.md), and also leave tests out. Record the scope at the top of the report.
 
-2. **Read what is already installed.** Start from the map that [repo-audit](../repo-audit/SKILL.md) makes (when this audit runs alone, make it with that skill's step 2) and open every dependency manifest it lists. A hand-rolled component beside an installed library that does the same thing is the strongest kind of finding, and costs the least to fix.
+2. **Read what is already installed.** Start from the map that [repo-audit](../repo-audit/SKILL.md) makes (when this audit runs alone, make it by running `python3 ../repo-audit/scripts/repo_map.py <repo>` from this skill's folder) and open every dependency manifest it lists. A hand-rolled component beside an installed library that does the same thing is the strongest kind of finding, and costs the least to fix.
 
 3. **Inventory.** Run the helper from this skill's folder:
 
@@ -78,5 +78,5 @@ Every candidate's numbers were read on the day of the audit; write the date. "No
 ## Not this skill
 
 - Choosing a library for a feature that does not exist yet: that is [look-before-you-build](../look-before-you-build/SKILL.md).
-- Reviewing a library the project already uses for bugs or upgrades: that is a dependency review.
+- Reviewing a library the project already uses for bugs or upgrades: that is [deps-audit](../deps-audit/SKILL.md).
 - Recommending a framework swap to replace twenty lines of helper code.

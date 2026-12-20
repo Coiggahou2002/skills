@@ -13,7 +13,7 @@ metadata:
 
 Checks whether type checking, linting and formatting are enforced by machines on every change. Read only, apart from running the checks.
 
-Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this audit runs alone, make the map with that skill's step 2.
+Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this audit runs alone, make it by running `python3 ../repo-audit/scripts/repo_map.py <repo>` from this skill's folder.
 
 ## Steps
 
@@ -22,7 +22,7 @@ Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this au
    - Types: strict mode on or off (`"strict": true` in `tsconfig.json`, `mypy --strict` or its config equivalent, and the like), and how many folders are excluded.
    - Lint: which rule sets are on, and whether warnings fail the run (for example `eslint --max-warnings 0`).
 3. **Check where they run.** Read the CI workflows: does each check run on every change, and does a failure block merging? Then look for a local gate (a pre-commit or pre-push hook, or one documented check command). A check that runs nowhere automatically counts as no check.
-4. **Run them.** Run each check on the current commit. A check that fails on the main branch today is not enforced, whatever the configuration says.
+4. **Run them.** Run each check on the current commit in its non-writing mode (for example `ruff format --check`, `prettier --check`, `eslint` without `--fix`), so the audit leaves the tree as it found it. If the only documented command writes files (for example `npm run format`), say so as a finding and run the tool directly in check mode. A check that fails on the main branch today is not enforced, whatever the configuration says.
 5. **Count the suppressions.** Use `git grep -c` for the escape hatches of each tool, for example `# type: ignore`, `# noqa`, `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `: any` and `as any`. Report the totals and the five files with the most. Note whether unused suppressions are reported (for example `eslint --report-unused-disable-directives`) and whether suppressions must carry a reason.
 6. **Grade** on the scale in [repo-audit](../repo-audit/SKILL.md#levels):
 

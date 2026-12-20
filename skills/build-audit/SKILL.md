@@ -1,6 +1,6 @@
 ---
 name: build-audit
-description: "Use when asked why a build or CI pipeline is slow ('CI takes forever', 'why does every change rebuild everything', 'is our cache working'), before buying faster runners, or as one dimension of a repo audit. Measures where build time goes, checks caching, container layer order and affected-only builds, and grades the build against one rule: rebuild what rarely changes only when it changes, with the cheapest fixes."
+description: "Use when asked why a build or CI pipeline is slow ('CI takes forever', 'why does every change rebuild everything', 'is our cache working'), before buying faster runners, or as one dimension of a repo audit. Measures where build time goes, checks caching, container layer order and affected-only builds, and grades the build against one rule, rebuild what rarely changes only when it changes, and lists the cheapest fixes."
 license: MIT
 metadata:
   category: engineering
@@ -13,7 +13,7 @@ metadata:
 
 Checks that a build spends its time only on what changed. The rule: work whose inputs rarely change runs only when those inputs change; work whose inputs change often is what every build redoes. Read only.
 
-Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this audit runs alone, make the map with that skill's step 2.
+Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this audit runs alone, make it by running `python3 ../repo-audit/scripts/repo_map.py <repo>` from this skill's folder.
 
 ## Steps
 

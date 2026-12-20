@@ -13,12 +13,12 @@ metadata:
 
 Checks whether the test suite is fast, deterministic and pointed at the code that matters. Read only, apart from running the tests.
 
-Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this audit runs alone, make the map with that skill's step 2.
+Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this audit runs alone, make it by running `python3 ../repo-audit/scripts/repo_map.py <repo>` from this skill's folder.
 
 ## Steps
 
 1. **Find the layers.** Sort the test files into unit, integration (real database, real queue, several modules) and end to end (a browser or the deployed app). Count each, and note where each layer runs: locally, on every change in CI, or only on a schedule.
-2. **Time the suite and one test.** Run the documented test command once and record the wall time. Then run a single test on its own, for example `pytest <file>::<test>`, `go test -run <Name> ./<pkg>`, or the project runner's file filter, and record its time. Ask the runner for the slowest tests, for example `pytest --durations=20`.
+2. **Time the suite and one test.** Run the documented test command once and record the wall time. If the suite needs external services or takes more than about 10 minutes, do not run it; take the wall time from recent CI runs instead and say so. Then run a single test on its own, for example `pytest <file>::<test>`, `go test -run <Name> ./<pkg>`, or the project runner's file filter, and record its time. Ask the runner for the slowest tests, for example `pytest --durations=20`.
 3. **Look for nondeterminism.** Search the test code for:
    - sleeps and fixed waits instead of waiting on a condition;
    - real network calls, real clocks, or random values without a fixed seed;

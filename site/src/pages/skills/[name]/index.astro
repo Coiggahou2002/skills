@@ -25,6 +25,11 @@ const files = skill.entry.data.files;
 const LANGS: Record<string, string> = { py: 'python', js: 'javascript', mjs: 'javascript', cjs: 'javascript', ts: 'typescript',
   sh: 'bash', json: 'json', yaml: 'yaml', yml: 'yaml', toml: 'toml', html: 'html', css: 'css' };
 const lang = (path: string) => LANGS[path.split('.').pop()!.toLowerCase()] ?? 'plaintext';
+// A bundled HTML file (a template, a figure) is shown rendered in a sandboxed frame, with its source one click away.
+// The probe reports the page's height so the frame fits it, and takes the site's theme so both match.
+const PROBE = `<script>(()=>{const d=document.documentElement,post=()=>parent.postMessage({rsFrame:1,h:d.scrollHeight},'*');addEventListener('load',post);new ResizeObserver(post).observe(document.body||d);addEventListener('message',(e)=>{if(e.source!==parent||!e.data||!('rsTheme' in e.data))return;const t=e.data.rsTheme;if(t)d.dataset.theme=t;else delete d.dataset.theme;});})()<\/script>`;
+const framed = (html: string) => (/<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${PROBE}</body>`) : html + PROBE);
+const isHtml = (path: string) => /\.html?$/i.test(path);
 const how = { en: S.how.en(skill.name), zh: S.how.zh(skill.name) };
 const ld = {
   '@type': 'SoftwareSourceCode', name: skill.name, description: skill.description,
@@ -68,7 +73,16 @@ const ld = {
         <article class="sheet" data-panel="0"><div class="prose"><Content /></div></article>
         {files.map((f, i) => (
           <article class="sheet" data-panel={String(i + 1)} hidden>
-            {f.html ? <div class="prose" set:html={f.html} /> : f.text != null ? <Code class="raw" code={f.text} lang={lang(f.path) as any} themes={{ light: 'github-light', dark: 'github-dark' }} defaultColor={false} /> : <p><T s={S.binary} /></p>}
+            {f.text != null && isHtml(f.path) ? (
+              <div class="render" data-view="preview">
+                <div class="seg" role="group" aria-label="View">
+                  <button type="button" data-show="preview" aria-pressed="true"><T s={S.preview} /></button>
+                  <button type="button" data-show="source" aria-pressed="false"><T s={S.source} /></button>
+                </div>
+                <iframe class="frame" sandbox="allow-scripts" srcdoc={framed(f.text)} title={f.path} loading="lazy"></iframe>
+                <div class="src"><Code class="raw" code={f.text} lang="html" themes={{ light: 'github-light', dark: 'github-dark' }} defaultColor={false} /></div>
+              </div>
+            ) : f.html ? <div class="prose" set:html={f.html} /> : f.text != null ? <Code class="raw" code={f.text} lang={lang(f.path) as any} themes={{ light: 'github-light', dark: 'github-dark' }} defaultColor={false} /> : <p><T s={S.binary} /></p>}
           </article>
         ))}
       </div>

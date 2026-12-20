@@ -11,12 +11,14 @@
         "ci-audit",
         "classic-problem",
         "deps-audit",
+        "distributed-system-audit",
         "dup-audit",
         "failure-audit",
         "guardrail-audit",
         "layering-audit",
         "layout-audit",
         "look-before-you-build",
+        "parallel-stacks",
         "pr-converge",
         "repo-audit",
         "secrets-audit",
@@ -31,6 +33,7 @@
         "brand-logos",
         "component-survey",
         "design-options",
+        "prompt-diff",
         "ui-proof",
         "ui-subtraction"
       ]

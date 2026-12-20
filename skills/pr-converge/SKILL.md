@@ -1,6 +1,6 @@
 ---
 name: pr-converge
-description: "Use when a pull request has just been pushed or opened, or when asked to watch, babysit, take over or converge one ('watch this PR', 'tell me when it can merge', 'fix CI and reviews until it lands'). Watches the PR in the background with one event script plus a heartbeat, fixes what is the agent's to fix (failing checks, conflicts, review findings), yields to any autonomous fixer bot already on the PR, keeps watching after green until it merges, then confirms the change is live. Speaks only when the PR is ready, when something was fixed, or when the human must decide. Never merges on its own authority."
+description: "Use when a GitHub pull request has just been pushed or opened, or when asked to watch, babysit, take over or converge one ('watch this PR', 'tell me when it can merge', 'fix CI and reviews until it lands'). Watches the PR in the background with one event script plus a heartbeat, fixes what is the agent's to fix (failing checks, conflicts, review findings), yields to any autonomous fixer bot already on the PR, keeps watching after green until it merges, then confirms the change is live. Speaks only when the PR is ready, when something was fixed, or when the human must decide. Never merges on its own authority."
 license: MIT
 metadata:
   category: engineering
@@ -12,26 +12,16 @@ metadata:
 
 Drives one pull request (or several) from push to merged and live. The human should never have to ask "is it green yet", click "update branch", or announce "I merged it": every one of those questions is an event this procedure missed.
 
-Parameters, stated once at the start: **who merges** (default: the human; you merge only where they granted it for this kind of change) and **the state directory** for the watcher (default `~/.cache/pr-converge`).
+Parameters, stated once at the start: **who merges** (default: the human; you merge only where they granted it for this kind of change) and **the state directory** for the watcher (default `pr-converge` under the system temp folder).
 
 ## Steps
 
 1. **Take it over the moment it is pushed.** Do not ask whether to watch. Say one line: you are following it through checks, review, merge and deploy. Record the head commit you pushed; step 8 needs it. Taking over a PR you did not build: read its actual diff before you drive it anywhere; a green badge and a tidy description are not a review.
 2. **Read the merge rules from live state, not from docs.** Branch protection (required checks, whether the branch must be up to date, required approvals), whether a merge queue exists, which labels stop automation, and whether an autonomous fixer bot already works on this PR. For example: `gh api repos/<owner>/<repo>/branches/<base>/protection`. These answers change what counts as a blocker in step 4.
 3. **Run two layers until the chain ends.**
-   - Events: `python3 scripts/pr_watch.py <PR>` ([scripts/pr_watch.py](scripts/pr_watch.py)) as a background command whose output you read as it arrives. Its `WAKE` lines are the conditions; do not write your own loop condition, and if a condition is missing, add it to the script.
+   - Events: the watcher ships in this skill's folder as [scripts/pr_watch.py](scripts/pr_watch.py). Run `python3 <this skill's folder>/scripts/pr_watch.py <PR>` from the pull request's repository (or pass `--repo <owner>/<name>`) as a background command whose output you read as it arrives. Its `WAKE` lines are the conditions; do not write your own loop condition, and if a condition is missing, add it to the script.
    - Heartbeat: a wakeup every 20 minutes or less that re-reads the PR by itself and re-arms. It is the backstop when the event layer dies or misses something.
-   - Mind the GitHub API budget. It is per user and shared by every session, script and token of that user, so ten agents each watching a few PRs draw from one pot. One watch at the 60 s default spends about 120 GraphQL points and 60 REST requests an hour; watch many PRs at once, or poll faster, only after checking `gh api rate_limit` (that call is free). When the limit is hit the watcher sleeps until the reset by itself; never retry in a loop while limited, since GitHub may block the token. Limits as of December 2026 ([REST](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api), [GraphQL](https://docs.github.com/en/graphql/overview/rate-limits-and-query-limits-for-the-graphql-api)):
-
-     | Who calls | REST per hour | GraphQL points per hour |
-     |---|---|---|
-     | A signed-in user (`gh`, a personal token) | 5,000 | 5,000 |
-     | A GitHub App in an ordinary org | 5,000, plus 50 per repo and per user over 20, up to 12,500 | same |
-     | A GitHub App in an Enterprise Cloud org | 15,000 | 10,000 |
-     | `GITHUB_TOKEN` inside Actions | 1,000 per repo (15,000 on Enterprise Cloud) | same |
-     | Not signed in | 60, per IP | not allowed |
-
-     On top of these, secondary limits apply to everyone: at most 100 requests in flight, 900 REST or 2,000 GraphQL points a minute, and 80 content-creating requests (comments, pushes through the API) a minute or 500 an hour. Secondary limits cannot be queried; a 403 or 429 with `retry-after` means wait that long.
+   - Before watching many pull requests or polling faster, check `gh api rate_limit`; the watcher sleeps by itself when limited. Details in [references/github-limits.md](references/github-limits.md).
    - Re-arm either layer when it expires. If your host cannot keep anything running between turns, say so plainly: "I will not wake on my own; ask me."
 4. **On every `WAKE`, re-read the PR first** (merged or closed means stop touching it), then act by kind:
 

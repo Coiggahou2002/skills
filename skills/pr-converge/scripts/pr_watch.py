@@ -29,6 +29,7 @@ import datetime as dt
 import json
 import os
 import subprocess
+import tempfile
 import time
 
 FAIL = {"FAILURE", "TIMED_OUT", "CANCELLED", "ERROR", "STARTUP_FAILURE", "ACTION_REQUIRED"}
@@ -176,7 +177,7 @@ def main():
     ap.add_argument("--queued-min", type=int, default=15, help="wake when a check has waited this long without starting")
     ap.add_argument("--queue-stall-min", type=int, default=60, help="wake after this long in the merge queue with no change")
     ap.add_argument("--wake-label", action="append", default=[], help="labels that wake (repeatable); default: any label")
-    ap.add_argument("--state-dir", default=os.path.expanduser("~/.cache/pr-converge"))
+    ap.add_argument("--state-dir", default=os.path.join(tempfile.gettempdir(), "pr-converge"))
     ap.add_argument("--once", action="store_true")
     a = ap.parse_args()
     repo = a.repo or gh("repo", "view", "--json", "nameWithOwner", "-q", ".nameWithOwner").strip()

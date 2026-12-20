@@ -176,6 +176,12 @@ html[data-theme='dark'] .theme [data-set-theme='dark'] { background: var(--ink);
 .sheet { background: var(--card); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.05);
   padding: 56px 64px; }
 .sheet pre.raw { margin: 0; font-size: 13px; line-height: 1.6; background: none !important; overflow-x: auto; }
+/* A bundled HTML file, rendered in a sandboxed frame; Source swaps in its code. */
+.render .seg { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); margin: 0 0 18px; }
+.render .seg button { border: 0; background: none; border-radius: 999px; padding: 4px 12px; font-size: 12.5px; color: var(--muted); cursor: pointer; }
+.render .seg button[aria-pressed='true'] { background: var(--card); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+.render .frame { display: block; width: 100%; height: 480px; border: 1px solid var(--line); border-radius: 8px; background: none; }
+.render[data-view='preview'] .src, .render[data-view='source'] .frame { display: none; }
 
 /* The skill text: long-form English, set for reading. */
 .prose { font-size: 17.5px; line-height: 1.7; max-width: 68ch; }
