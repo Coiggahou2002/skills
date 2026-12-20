@@ -1,0 +1,16 @@
+{
+  "name": "rory-skills",
+  "owner": {
+    "name": "Coiggahou2002"
+  },
+  "metadata": {
+    "description": "Skills for working with coding agents: look before you build, hand back work a person can act on, and make what you show people read at a glance."
+  },
+  "plugins": [
+    {
+      "name": "rory-skills",
+      "source": "./",
+      "description": "Skills for working with coding agents: look before you build, hand back work a person can act on, and make what you show people read at a glance."
+    }
+  ]
+}

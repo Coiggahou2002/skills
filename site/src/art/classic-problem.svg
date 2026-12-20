@@ -1,0 +1,23 @@
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <style>
+    .cp-hammer { transform-box: view-box; transform-origin: 19.5px 12px; animation: cp-swing 3.2s ease-in infinite; }
+    .cp-nail { animation: cp-sink 3.2s steps(1, end) infinite; }
+    .cp-hit { opacity: 0; animation: cp-flash 3.2s linear infinite; }
+    @keyframes cp-swing {
+      0%, 14% { transform: rotate(32deg); } 22% { transform: rotate(0deg); }
+      30%, 42% { transform: rotate(32deg); } 50% { transform: rotate(-8deg); }
+      58%, 100% { transform: rotate(32deg); }
+    }
+    @keyframes cp-sink { 0% { transform: translateY(0); } 22% { transform: translateY(1.6px); } 50% { transform: translateY(3.2px); } 92% { transform: translateY(0); } }
+    @keyframes cp-flash { 0%, 21% { opacity: 0; } 22%, 27% { opacity: 1; } 29%, 49% { opacity: 0; } 50%, 55% { opacity: 1; } 57%, 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .cp-hammer, .cp-nail, .cp-hit { animation: none; } }
+  </style>
+  <defs><clipPath id="cp-above"><rect x="0" y="0" width="24" height="21.5"/></clipPath></defs>
+  <path d="M2.5 22 H16" opacity=".55"/>
+  <g clip-path="url(#cp-above)"><g class="cp-nail"><path d="M5.5 15.2 H10.5 M8 15.2 V22"/></g></g>
+  <path class="cp-hit" d="M3.4 13.6 L2.2 12.4 M4.2 11 L3.6 9.6" stroke-width="1.2"/>
+  <g class="cp-hammer">
+    <path d="M11 12 H19.5"/>
+    <rect x="4.6" y="8.6" width="6.8" height="5.6" rx="1"/>
+  </g>
+</svg>

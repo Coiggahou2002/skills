@@ -1,0 +1,96 @@
+---
+import '@fontsource-variable/albert-sans';
+import '@fontsource-variable/albert-sans/wght-italic.css';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/site.css';
+import { siteName, pitch } from '../lib/project.mjs';
+// markdown: the page's plain-Markdown twin, for agents. ld: schema.org data for search engines.
+interface Props { title?: string; description?: string; markdown?: string; ld?: Record<string, unknown> }
+const { title, description = pitch, markdown, ld } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const pageTitle = title ? `/${title} · ${siteName}` : siteName;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+---
+<!doctype html>
+<html lang="en" data-lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+    <link rel="sitemap" href={`${base}/sitemap-index.xml`} />
+    <link rel="alternate" type="text/plain" title="llms.txt" href={`${base}/llms.txt`} />
+    {markdown && <link rel="alternate" type="text/markdown" title="Markdown" href={markdown} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta name="twitter:card" content="summary" />
+    {ld && <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', ...ld })} />}
+    <script is:inline>
+      // Before first paint, so the page never flashes the other language or the other theme.
+      (() => {
+        const theme = localStorage.getItem('rs-theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+        const saved = localStorage.getItem('rs-lang');
+        const lang = saved || (navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en');
+        document.documentElement.dataset.lang = lang;
+        document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      })();
+    </script>
+  </head>
+  <body>
+    <slot />
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const select = (group, id) => {
+          for (const b of group.querySelectorAll(':scope > .tabs [data-tab], :scope > [role=tablist] [data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === id));
+          for (const p of group.querySelectorAll(':scope > [data-panel], :scope > .panels > [data-panel]')) p.hidden = p.dataset.panel !== id;
+        };
+        // The install tab the reader picked last time, on every page.
+        const tab = localStorage.getItem('rs-install');
+        if (tab) for (const g of document.querySelectorAll('[data-tabs=install]')) if (g.querySelector(`[data-tab="${tab}"]`)) select(g, tab);
+        // A link in a skill to one of its own files (#file=<path>) opens that file's tab.
+        const openFile = (path) => {
+          const b = document.querySelector(`.files [data-path="${CSS.escape(path)}"]`);
+          if (!b) return false;
+          select(b.closest('[data-tabs]'), b.dataset.tab);
+          b.closest('[data-tabs]').scrollIntoView({ block: 'start' });
+          return true;
+        };
+        if (location.hash.startsWith('#file=')) openFile(decodeURIComponent(location.hash.slice(6)));
+        document.addEventListener('click', (e) => {
+          const link = e.target.closest('a[href^="#file="]');
+          if (link && openFile(decodeURIComponent(link.getAttribute('href').slice(6)))) {
+            e.preventDefault();
+            history.replaceState(null, '', link.getAttribute('href'));
+            return;
+          }
+          const el = e.target.closest('[data-tab],[data-copy],[data-set-lang],[data-set-theme]');
+          if (!el) return;
+          if (el.dataset.setTheme) {
+            const t = el.dataset.setTheme;
+            if (t === 'system') { delete root.dataset.theme; localStorage.removeItem('rs-theme'); }
+            else { root.dataset.theme = t; localStorage.setItem('rs-theme', t); }
+          } else if (el.dataset.setLang) {
+            root.dataset.lang = el.dataset.setLang;
+            root.lang = el.dataset.setLang === 'zh' ? 'zh-CN' : 'en';
+            localStorage.setItem('rs-lang', el.dataset.setLang);
+          } else if (el.dataset.copy != null) {
+            navigator.clipboard?.writeText(el.dataset.copy);
+            el.classList.add('done');
+            setTimeout(() => el.classList.remove('done'), 1200);
+          } else {
+            const group = el.closest('[data-tabs]');
+            select(group, el.dataset.tab);
+            if (group.dataset.tabs === 'install') localStorage.setItem('rs-install', el.dataset.tab);
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

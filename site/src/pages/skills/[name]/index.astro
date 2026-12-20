@@ -1,0 +1,76 @@
+---
+import { render } from 'astro:content';
+import { Code } from 'astro:components';
+import Base from '../../../layouts/Base.astro';
+import T from '../../../components/T.astro';
+import SkillName from '../../../components/SkillName.astro';
+import Art from '../../../components/Art.astro';
+import Install from '../../../components/Install.astro';
+import ThemeToggle from '../../../components/ThemeToggle.astro';
+import LangToggle from '../../../components/LangToggle.astro';
+import { S } from '../../../lib/i18n.mjs';
+import { getSkills, withBase, skillPath, type Skill } from '../../../lib/skills';
+import { repoUrl, branch, siteName } from '../../../lib/project.mjs';
+
+export async function getStaticPaths() {
+  const all = await getSkills();
+  return all.map((skill) => ({ params: { name: skill.name }, props: { skill, all } }));
+}
+const { skill, all } = Astro.props as { skill: Skill; all: Skill[] };
+const kids = skill.kids.map((k) => all.find((s) => s.name === k)!).filter(Boolean);
+const parent = skill.parent ? all.find((s) => s.name === skill.parent) : undefined;
+const { Content } = await render(skill.entry);
+const files = skill.entry.data.files;
+// Shiki language for a bundled file, by extension; anything unknown is shown as plain text.
+const LANGS: Record<string, string> = { py: 'python', js: 'javascript', mjs: 'javascript', cjs: 'javascript', ts: 'typescript',
+  sh: 'bash', json: 'json', yaml: 'yaml', yml: 'yaml', toml: 'toml', html: 'html', css: 'css' };
+const lang = (path: string) => LANGS[path.split('.').pop()!.toLowerCase()] ?? 'plaintext';
+const how = { en: S.how.en(skill.name), zh: S.how.zh(skill.name) };
+const ld = {
+  '@type': 'SoftwareSourceCode', name: skill.name, description: skill.description,
+  codeRepository: `${repoUrl}/tree/${branch}/skills/${skill.name}`, license: 'https://opensource.org/licenses/MIT',
+  inLanguage: 'en', isPartOf: { '@type': 'WebSite', name: siteName, url: Astro.site ? new URL(withBase('/'), Astro.site).href : withBase('/') },
+};
+---
+<Base title={skill.name} description={skill.gives} markdown={withBase(`/skills/${skill.name}.md`)} ld={ld}>
+  <div class="split">
+    <aside class="you">
+      <div class="row">
+        <a class="back" href={withBase('/')}>← <T s={S.back} /> · <T s={{ en: skill.category.en, zh: skill.category.zh }} /></a>
+        <span class="toggles"><ThemeToggle /><LangToggle /></span>
+      </div>
+      <p class="label"><T s={S.forYou} /></p>
+      {parent && <a class="part-of" href={skillPath(parent.name)}><T s={S.partOf} /> <SkillName name={parent.name} /></a>}
+      <div class="title-row"><Art name={skill.name} size="page" /><SkillName as="h1" name={skill.name} /></div>
+      <p class="gives"><T s={{ en: skill.gives, zh: skill.zh }} /></p>
+      <p class="m"><T s={how} /></p>
+      <p class="m"><T s={S.when} />: {skill.when}.</p>
+      {kids.length > 0 && (
+        <>
+          <p class="label"><T s={{ en: S.runs.en(kids.length), zh: S.runs.zh(kids.length) }} /></p>
+          <ul class="kid-list">
+            {kids.map((k) => <li><a href={skillPath(k.name)}><SkillName name={k.name} /><span class="o"><T s={{ en: k.gives, zh: k.zh }} /></span></a></li>)}
+          </ul>
+        </>
+      )}
+      <p class="label"><T s={S.install} /></p>
+      <Install skill={skill} />
+    </aside>
+    <main class="agent">
+      <p class="label"><T s={S.forAgent} /></p>
+      <p class="note zh">{S.skillNote.zh}</p>
+      <div class="files" data-tabs="files">
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" data-tab="0" aria-selected="true">SKILL.md</button>
+          {files.map((f, i) => <button type="button" role="tab" data-tab={String(i + 1)} data-path={f.path} aria-selected="false">{f.path}</button>)}
+        </div>
+        <article class="sheet" data-panel="0"><div class="prose"><Content /></div></article>
+        {files.map((f, i) => (
+          <article class="sheet" data-panel={String(i + 1)} hidden>
+            {f.html ? <div class="prose" set:html={f.html} /> : f.text != null ? <Code class="raw" code={f.text} lang={lang(f.path) as any} themes={{ light: 'github-light', dark: 'github-dark' }} defaultColor={false} /> : <p><T s={S.binary} /></p>}
+          </article>
+        ))}
+      </div>
+    </main>
+  </div>
+</Base>

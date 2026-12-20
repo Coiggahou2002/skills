@@ -1,0 +1,9 @@
+---
+// A skill's line animation, inlined so it takes the text colour and follows the theme. Optional: a
+// skill without a file under src/art/ simply has none.
+interface Props { name: string; size?: 'tile' | 'page' }
+const { name, size = 'tile' } = Astro.props;
+const arts = import.meta.glob('../art/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const svg = arts[`../art/${name}.svg`];
+---
+{svg && <span class={`art art-${size}`} aria-hidden="true" set:html={svg} />}

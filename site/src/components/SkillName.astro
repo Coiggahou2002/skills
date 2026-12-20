@@ -1,0 +1,7 @@
+---
+// Every place a skill's name appears goes through here, so it always reads the way people now invoke
+// skills: /name. The slash is drawn, not part of the name, so copying the name stays clean.
+interface Props { name: string; as?: 'span' | 'h1' }
+const { name, as: Tag = 'span' } = Astro.props;
+---
+<Tag class="skill-name"><span class="slash" aria-hidden="true">/</span>{name}</Tag>

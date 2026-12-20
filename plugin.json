@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "rory-skills",
+  "version": "0.1.0",
+  "description": "Skills for working with coding agents: look before you build, hand back work a person can act on, and make what you show people read at a glance.",
+  "author": {
+    "name": "Coiggahou2002"
+  },
+  "homepage": "https://skill.rorycai.cn",
+  "repository": "https://github.com/Coiggahou2002/skills",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "agents",
+    "engineering",
+    "design",
+    "verification"
+  ]
+}

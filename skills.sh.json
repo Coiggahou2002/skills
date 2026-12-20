@@ -4,25 +4,34 @@
   "groupings": [
     {
       "title": "Engineering",
-      "description": "Principles and workflows for designing, reviewing, and shipping reliable software.",
+      "description": "Building and changing code.",
       "skills": [
-        "engineering-principles",
-        "open-source-pr",
-        "release-pipeline-patterns"
+        "agent-ready-audit",
+        "build-audit",
+        "ci-audit",
+        "classic-problem",
+        "deps-audit",
+        "dup-audit",
+        "failure-audit",
+        "guardrail-audit",
+        "layering-audit",
+        "layout-audit",
+        "look-before-you-build",
+        "repo-audit",
+        "secrets-audit",
+        "test-audit",
+        "wheel-audit"
       ]
     },
     {
-      "title": "Communication",
-      "description": "Turn project activity into clear team communication.",
+      "title": "Visual communication",
+      "description": "Interfaces, figures and anything a person looks at.",
       "skills": [
-        "daily-report-email"
-      ]
-    },
-    {
-      "title": "Analysis",
-      "description": "Structured frameworks for research and decision-making.",
-      "skills": [
-        "pe-valuation-analyzer"
+        "brand-logos",
+        "component-survey",
+        "design-options",
+        "ui-proof",
+        "ui-subtraction"
       ]
     }
   ]
