@@ -15,7 +15,7 @@ export const S = {
   otherNote: { en: 'Asks which of your agents to install into.', zh: '会问你装进哪几个 agent。' },
   packNote: { en: 'Installs the whole pack.', zh: '会装上整个包。' },
   skillNote: { en: '', zh: '原文是英文，agent 读的就是这一份。' },
-  runs: { en: (n) => `Runs these ${n} skills`, zh: (n) => `会调度下面 ${n} 个 skill` },
+  runs: { en: (n) => `Runs these ${n} sub-skills`, zh: (n) => `会调度下面 ${n} 个子 skill` },
   runsShort: { en: (n) => `runs ${n}`, zh: (n) => `调度 ${n} 个` },
   partOf: { en: 'Part of', zh: '属于' },
   familyNote: { en: (n) => `Installs it with the ${n} skills it runs.`, zh: (n) => `连同它调度的 ${n} 个 skill 一起装。` },

@@ -46,16 +46,27 @@ const ld = {
         <h2 id={`c-${category.id}`} class="group-h"><T s={{ en: category.en, zh: category.zh }} /></h2>
         <ul class="tiles" style="list-style:none;margin:0;padding:0">
           {items.map(({ skill: s, kids }) => kids.length ? (
-            <li class="family">
-              <a class="tile parent" href={skillPath(s.name)}>
-                <span class="head"><Art name={s.name} /><SkillName name={s.name} /><span class="runs"><T s={{ en: S.runsShort.en(kids.length), zh: S.runsShort.zh(kids.length) }} /></span></span>
-                <span class="o"><T s={{ en: s.gives, zh: s.zh }} /></span>
-              </a>
-              <ul class="kids">
-                {kids.map((k) => (
-                  <li><a class="kid" href={skillPath(k.name)}><SkillName name={k.name} /><span class="o"><T s={{ en: k.gives, zh: k.zh }} /></span></a></li>
-                ))}
-              </ul>
+            <li class="family" id={`f-${s.name}`}>
+              <div class="fam">
+                <a class="tile parent" href={skillPath(s.name)}>
+                  <span class="head"><Art name={s.name} /><SkillName name={s.name} /></span>
+                  <span class="o"><T s={{ en: s.gives, zh: s.zh }} /></span>
+                </a>
+                {/* Closed by default so one family does not push the rest of the list off screen; a native
+                    <details> opens without script, and the browser's find-in-page opens it on a match. */}
+                <details class="parts">
+                  <summary aria-label={S.runs.en(kids.length)}>
+                    <span class="say"><T s={{ en: S.runs.en(kids.length), zh: S.runs.zh(kids.length) }} /></span>
+                    <span class="peek">{kids.slice(0, 4).map((k) => <span>{k.name}</span>)}<span class="more">+{kids.length - 4}</span></span>
+                    <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
+                  </summary>
+                  <ul class="kids">
+                    {kids.map((k) => (
+                      <li><a class="kid" href={skillPath(k.name)}><SkillName name={k.name} /><span class="o"><T s={{ en: k.gives, zh: k.zh }} /></span></a></li>
+                    ))}
+                  </ul>
+                </details>
+              </div>
             </li>
           ) : (
             <li style="display:contents">

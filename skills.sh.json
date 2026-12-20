@@ -17,6 +17,7 @@
         "layering-audit",
         "layout-audit",
         "look-before-you-build",
+        "pr-converge",
         "repo-audit",
         "secrets-audit",
         "test-audit",

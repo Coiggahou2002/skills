@@ -1,0 +1,20 @@
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <style>
+    .pc-run { stroke-dasharray: 16 100; stroke-dashoffset: 16; animation: pc-run 4s ease-in-out infinite; }
+    .pc-land { fill: currentColor; opacity: 0; animation: pc-land 4s ease-out infinite; }
+    .pc-ring { transform-box: fill-box; transform-origin: center; opacity: 0; animation: pc-ring 4s ease-out infinite; }
+    @keyframes pc-run { 0%, 6% { stroke-dashoffset: 16; opacity: 1; } 54% { stroke-dashoffset: -84; opacity: 1; } 56%, 100% { stroke-dashoffset: -84; opacity: 0; } }
+    @keyframes pc-land { 0%, 53% { opacity: 0; } 56%, 84% { opacity: 1; } 97%, 100% { opacity: 0; } }
+    @keyframes pc-ring { 0%, 54% { opacity: 0; transform: scale(1); } 56% { opacity: .9; transform: scale(1); } 80%, 100% { opacity: 0; transform: scale(2.2); } }
+    @media (prefers-reduced-motion: reduce) { .pc-run, .pc-land, .pc-ring { animation: none; } .pc-run { opacity: 0; } .pc-land { opacity: 1; } }
+  </style>
+  <!-- the trunk on the left, the pull request on the right; they converge and land on one commit -->
+  <path d="M7 6.6 V8 C7 11 12 10.6 12 13.6 V17.3"/>
+  <path d="M17 6.6 V8 C17 11 12 10.6 12 13.6" opacity=".5"/>
+  <path class="pc-run" pathLength="100" d="M17 6.6 V8 C17 11 12 10.6 12 13.6 V17.3" stroke-width="2.1"/>
+  <circle cx="7" cy="4.9" r="1.7"/>
+  <circle cx="17" cy="4.9" r="1.7"/>
+  <circle class="pc-ring" cx="12" cy="19" r="1.7"/>
+  <circle cx="12" cy="19" r="1.7" fill="var(--art-bg, Canvas)"/>
+  <circle class="pc-land" cx="12" cy="19" r="1" stroke="none"/>
+</svg>
