@@ -1,19 +1,8 @@
----
-name: guardrail-audit
-description: "Use when asked whether a codebase's quality rules are enforced or only hoped for ('do we type-check', 'why does lint never fail', 'how many ignores are there'), before tightening checks, or as one dimension of a repo audit. Finds the type checker, linter and formatter, checks whether they run in CI and before a push, counts suppressions, and grades how much of the code style and correctness is enforced by machines."
-license: MIT
-metadata:
-  category: engineering
-  parent: repo-audit
-  gives: "Tells you whether types, lint and formatting are enforced by machines on every change, or left to whoever remembers."
-  zh: "看出类型、lint、格式化是机器在每次改动时强制，还是靠人记得。"
----
-
 # Guardrail audit
 
 Checks whether type checking, linting and formatting are enforced by machines on every change. Read only, apart from running the checks.
 
-Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this audit runs alone, make it by running `python3 ../repo-audit/scripts/repo_map.py <repo>` from this skill's folder.
+Start from the map that [repo-audit](../SKILL.md) makes; when this audit runs alone, make it by running `python3 scripts/repo_map.py <repo>` from the repo-audit skill folder.
 
 ## Steps
 
@@ -24,7 +13,7 @@ Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this au
 3. **Check where they run.** Read the CI workflows: does each check run on every change, and does a failure block merging? Then look for a local gate (a pre-commit or pre-push hook, or one documented check command). A check that runs nowhere automatically counts as no check.
 4. **Run them.** Run each check on the current commit in its non-writing mode (for example `ruff format --check`, `prettier --check`, `eslint` without `--fix`), so the audit leaves the tree as it found it. If the only documented command writes files (for example `npm run format`), say so as a finding and run the tool directly in check mode. A check that fails on the main branch today is not enforced, whatever the configuration says.
 5. **Count the suppressions.** Use `git grep -c` for the escape hatches of each tool, for example `# type: ignore`, `# noqa`, `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `: any` and `as any`. Report the totals and the five files with the most. Note whether unused suppressions are reported (for example `eslint --report-unused-disable-directives`) and whether suppressions must carry a reason.
-6. **Grade** on the scale in [repo-audit](../repo-audit/SKILL.md#levels):
+6. **Grade** on the scale in [repo-audit](../SKILL.md#levels):
 
 | Level | In this dimension |
 |---|---|
@@ -36,10 +25,10 @@ Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this au
 
 ## Output
 
-The audit result shape from [repo-audit](../repo-audit/SKILL.md#audit-result), followed by a table of each tool with its strictness, where it runs (CI, local, nowhere) and whether it passes today, and the suppression counts by kind.
+The audit result shape from [repo-audit](../SKILL.md#audit-result), followed by a table of each tool with its strictness, where it runs (CI, local, nowhere) and whether it passes today, and the suppression counts by kind.
 
 ## Not this skill
 
-- Whether the CI pipeline as a whole is well designed: that is [ci-audit](../ci-audit/SKILL.md).
-- Whether module boundaries are enforced: that is [layering-audit](../layering-audit/SKILL.md).
-- Whether the tests themselves are good: that is [test-audit](../test-audit/SKILL.md).
+- Whether the CI pipeline as a whole is well designed: that is [ci-audit](./ci-audit.md).
+- Whether module boundaries are enforced: that is [layering-audit](./layering-audit.md).
+- Whether the tests themselves are good: that is [test-audit](./test-audit.md).

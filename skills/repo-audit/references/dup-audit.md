@@ -1,23 +1,12 @@
----
-name: dup-audit
-description: "Use when asked whether several parts of a codebase each carry their own copy of the same thing ('we wrote this client three times', 'should this be a shared package', 'why do we fix the same bug in two places'), before extracting a shared library, or as one dimension of a repo audit. Finds code and responsibilities duplicated across modules, confirms each is truly the same job, proposes where the shared version should live, and grades the duplication with the cheapest fixes."
-license: MIT
-metadata:
-  category: engineering
-  parent: repo-audit
-  gives: "Shows where your modules each wrote their own copy of the same thing, and which copies are worth pulling into one shared package."
-  zh: "找出多个模块各自重写了同一个东西的地方，以及哪些值得抽成一个共享包。"
----
-
 # Dup audit
 
 Finds the same job done separately in several modules, where one shared package would let a fix land once. Read only.
 
-Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this audit runs alone, make it by running `python3 ../repo-audit/scripts/repo_map.py <repo>` from this skill's folder.
+Start from the map that [repo-audit](../SKILL.md) makes; when this audit runs alone, make it by running `python3 scripts/repo_map.py <repo>` from the repo-audit skill folder.
 
 ## Steps
 
-1. **List the modules** that could share code: the apps, services and packages in the map. Duplication inside one module is noted but not graded here; this audit is about copies across modules. With only one module there is nothing to compare; return `Level n/a` as [repo-audit](../repo-audit/SKILL.md#audit-result) defines.
+1. **List the modules** that could share code: the apps, services and packages in the map. Duplication inside one module is noted but not graded here; this audit is about copies across modules. With only one module there is nothing to compare; return `Level n/a` as [repo-audit](../SKILL.md#audit-result) defines.
 2. **Run a clone detector** over those modules together, so clones across them show up.
    - Most languages: `npx jscpd --min-tokens 50 --reporters console,json --output <temp folder> <path> <path> …`.
    - Java and other languages PMD supports: `pmd cpd --minimum-tokens 100 --dir <path> --dir <path> --language <language>`.
@@ -27,9 +16,9 @@ Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this au
 5. **Propose a home for each real duplicate.** One of:
    - a shared package in the same repository, used through the workspace or build tool;
    - types or a client generated from one schema (OpenAPI, protobuf, JSON Schema) instead of written twice by hand;
-   - a maintained external library, in which case hand it to [wheel-audit](../wheel-audit/SKILL.md).
+   - a maintained external library, in which case hand it to [wheel-audit](./wheel-audit.md).
    Name the owning module or team (from CODEOWNERS or the git history), and state the cost: call sites to move, tests to merge, and how versions will be shared.
-6. **Grade** on the scale in [repo-audit](../repo-audit/SKILL.md#levels):
+6. **Grade** on the scale in [repo-audit](../SKILL.md#levels):
 
 | Level | In this dimension |
 |---|---|
@@ -41,9 +30,9 @@ Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this au
 
 ## Output
 
-The audit result shape from [repo-audit](../repo-audit/SKILL.md#audit-result), followed by a table: `responsibility | copies (file:line each) | same job? | proposed home | cost`.
+The audit result shape from [repo-audit](../SKILL.md#audit-result), followed by a table: `responsibility | copies (file:line each) | same job? | proposed home | cost`.
 
 ## Not this skill
 
-- Which modules import which: that is [layering-audit](../layering-audit/SKILL.md).
-- Hand-written code that an outside library could replace: that is [wheel-audit](../wheel-audit/SKILL.md).
+- Which modules import which: that is [layering-audit](./layering-audit.md).
+- Hand-written code that an outside library could replace: that is [wheel-audit](./wheel-audit.md).

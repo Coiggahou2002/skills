@@ -1,19 +1,8 @@
----
-name: build-audit
-description: "Use when asked why a build or CI pipeline is slow ('CI takes forever', 'why does every change rebuild everything', 'is our cache working'), before buying faster runners, or as one dimension of a repo audit. Measures where build time goes, checks caching, container layer order and affected-only builds, and grades the build against one rule, rebuild what rarely changes only when it changes, and lists the cheapest fixes."
-license: MIT
-metadata:
-  category: engineering
-  parent: repo-audit
-  gives: "Shows where your build time goes and which work is redone on every run although its inputs rarely change."
-  zh: "看出编译时间花在哪，以及哪些很少变的东西却每次都在重编。"
----
-
 # Build audit
 
 Checks that a build spends its time only on what changed. The rule: work whose inputs rarely change runs only when those inputs change; work whose inputs change often is what every build redoes. Read only.
 
-Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this audit runs alone, make it by running `python3 ../repo-audit/scripts/repo_map.py <repo>` from this skill's folder.
+Start from the map that [repo-audit](../SKILL.md) makes; when this audit runs alone, make it by running `python3 scripts/repo_map.py <repo>` from the repo-audit skill folder.
 
 ## Steps
 
@@ -27,7 +16,7 @@ Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this au
 5. **Check container builds.** Layers should go from least to most frequently changed: base image, system packages, the dependency manifest and its install, then the source. Copying the whole source before installing dependencies reinstalls them on every change. Also look for multi-stage builds, cache mounts (`RUN --mount=type=cache,target=<dir>`), and layer caches reused across CI runs, for example `docker buildx build --cache-from … --cache-to …`.
 6. **Check affected-only work.** In a repository with several packages, does a change in one package build and test all of them? Tools that limit the work: `nx affected -t build`, `turbo run build --affected`, Bazel's action cache. Path filters on CI triggers are the lighter version.
 7. **Time the local loop.** Note how long an incremental build and a single test take on a developer's machine. That loop runs far more often than CI.
-8. **Grade** on the scale in [repo-audit](../repo-audit/SKILL.md#levels):
+8. **Grade** on the scale in [repo-audit](../SKILL.md#levels):
 
 | Level | In this dimension |
 |---|---|
@@ -39,10 +28,10 @@ Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this au
 
 ## Output
 
-The audit result shape from [repo-audit](../repo-audit/SKILL.md#audit-result), followed by a table of the slowest steps: `step | median time | how often its inputs change | cached? | fix`.
+The audit result shape from [repo-audit](../SKILL.md#audit-result), followed by a table of the slowest steps: `step | median time | how often its inputs change | cached? | fix`.
 
 ## Not this skill
 
-- Which checks gate a merge or a deploy: that is [ci-audit](../ci-audit/SKILL.md).
-- Whether third-party versions are locked and current: that is [deps-audit](../deps-audit/SKILL.md).
-- Slow tests caused by the tests themselves: that is [test-audit](../test-audit/SKILL.md).
+- Which checks gate a merge or a deploy: that is [ci-audit](./ci-audit.md).
+- Whether third-party versions are locked and current: that is [deps-audit](./deps-audit.md).
+- Slow tests caused by the tests themselves: that is [test-audit](./test-audit.md).

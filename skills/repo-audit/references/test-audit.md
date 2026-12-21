@@ -1,19 +1,8 @@
----
-name: test-audit
-description: "Use when asked whether a codebase's tests can be trusted ('are our tests any good', 'why is CI flaky', 'what is not tested'), before a risky refactor, or as one dimension of a repo audit. Measures how long the suite and a single test take, looks for nondeterminism such as sleeps, real network and shared state, checks that the paths that matter are covered at the right layer, and grades the tests with the cheapest fixes."
-license: MIT
-metadata:
-  category: engineering
-  parent: repo-audit
-  gives: "Tells you whether your tests are fast, reliable and aimed at the code that matters, or just a number that lets bugs through."
-  zh: "看出测试是不是又快又稳、守着关键路径，还是只是一个放过 bug 的数字。"
----
-
 # Test audit
 
 Checks whether the test suite is fast, deterministic and pointed at the code that matters. Read only, apart from running the tests.
 
-Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this audit runs alone, make it by running `python3 ../repo-audit/scripts/repo_map.py <repo>` from this skill's folder.
+Start from the map that [repo-audit](../SKILL.md) makes; when this audit runs alone, make it by running `python3 scripts/repo_map.py <repo>` from the repo-audit skill folder.
 
 ## Steps
 
@@ -27,7 +16,7 @@ Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this au
    Then read the CI history (for example with `gh run list`) for reruns and for failures that passed on retry. Name each flaky test you can identify.
 4. **Check what is covered.** List the paths that matter: money, permissions, data writes, external sends, and the main user flow. For each, find the test that would fail if it broke, and note its layer. If the project publishes coverage, read it per folder, not as one total.
 5. **Check the tests test behaviour.** Sample ten tests. Note how many assert on observable results versus on mocks being called, and how many would still pass if the function under test returned a constant.
-6. **Grade** on the scale in [repo-audit](../repo-audit/SKILL.md#levels):
+6. **Grade** on the scale in [repo-audit](../SKILL.md#levels):
 
 | Level | In this dimension |
 |---|---|
@@ -39,10 +28,10 @@ Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this au
 
 ## Output
 
-The audit result shape from [repo-audit](../repo-audit/SKILL.md#audit-result), followed by two lists: the critical paths with the test that guards each (or "none"), and the flaky or nondeterministic tests found, each with `file:line` and the cause.
+The audit result shape from [repo-audit](../SKILL.md#audit-result), followed by two lists: the critical paths with the test that guards each (or "none"), and the flaky or nondeterministic tests found, each with `file:line` and the cause.
 
 ## Not this skill
 
-- How fast the build and CI pipeline are overall: that is [build-audit](../build-audit/SKILL.md).
-- Whether CI blocks merging on failing tests: that is [ci-audit](../ci-audit/SKILL.md).
-- Whether lint and type checks are enforced: that is [guardrail-audit](../guardrail-audit/SKILL.md).
+- How fast the build and CI pipeline are overall: that is [build-audit](./build-audit.md).
+- Whether CI blocks merging on failing tests: that is [ci-audit](./ci-audit.md).
+- Whether lint and type checks are enforced: that is [guardrail-audit](./guardrail-audit.md).

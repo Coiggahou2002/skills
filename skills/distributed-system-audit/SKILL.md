@@ -123,5 +123,5 @@ For short right and wrong skeletons in TypeScript and Go, read [references/examp
 
 ## Not this skill
 
-- Whether the test suite as a whole is fast, deterministic and aimed at the code that matters: that is [test-audit](../test-audit/SKILL.md). Gate 5 here covers only fault injection of control-plane flows.
-- Whether errors are surfaced and a failure in production would be noticed: that is [failure-audit](../failure-audit/SKILL.md).
+- Whether the test suite as a whole is fast, deterministic and aimed at the code that matters: that is `test-audit` inside [repo-audit](../repo-audit/SKILL.md) (`../repo-audit/references/test-audit.md`). Gate 5 here covers only fault injection of control-plane flows.
+- Whether errors are surfaced and a failure in production would be noticed: that is `failure-audit` inside [repo-audit](../repo-audit/SKILL.md) (`../repo-audit/references/failure-audit.md`).

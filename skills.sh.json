@@ -6,24 +6,12 @@
       "title": "Engineering",
       "description": "Building and changing code.",
       "skills": [
-        "agent-ready-audit",
-        "build-audit",
-        "ci-audit",
         "classic-problem",
-        "deps-audit",
         "distributed-system-audit",
-        "dup-audit",
-        "failure-audit",
-        "guardrail-audit",
-        "layering-audit",
-        "layout-audit",
         "look-before-you-build",
         "parallel-stacks",
         "pr-converge",
-        "repo-audit",
-        "secrets-audit",
-        "test-audit",
-        "wheel-audit"
+        "repo-audit"
       ]
     },
     {

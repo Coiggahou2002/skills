@@ -1,19 +1,8 @@
----
-name: layering-audit
-description: "Use when asked whether a codebase's modules depend on each other cleanly ('is this spaghetti', 'are there circular imports', 'does the core depend on the framework'), before splitting a module out, or as one dimension of a repo audit. Builds the module dependency graph, finds cycles and dependencies that point the wrong way, checks whether the intended layers are enforced, and grades the layering with the cheapest fixes."
-license: MIT
-metadata:
-  category: engineering
-  parent: repo-audit
-  gives: "Shows whether your modules depend on each other in one clean direction or in a tangle, and which few edges to cut."
-  zh: "看出模块之间是自上而下单向依赖，还是缠成一团毛线，以及先剪掉哪几条线。"
----
-
 # Layering audit
 
 Checks that dependencies between modules flow one way: entry points on top, the core in the middle, infrastructure and vendors at the edge. Read only.
 
-Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this audit runs alone, make it by running `python3 ../repo-audit/scripts/repo_map.py <repo>` from this skill's folder.
+Start from the map that [repo-audit](../SKILL.md) makes; when this audit runs alone, make it by running `python3 scripts/repo_map.py <repo>` from the repo-audit skill folder.
 
 ## Steps
 
@@ -31,7 +20,7 @@ Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this au
    - hubs: a `utils` or `common` module that imports from everywhere and is imported by everything;
    - vendor leaks: a third-party SDK imported outside the module that adapts it.
 5. **Check enforcement.** Look for a rule file the build runs: a dependency-cruiser config, import-linter contracts, ArchUnit tests, ESLint boundary rules, Nx module boundaries. A rule nobody runs in CI counts as no rule.
-6. **Grade** on the scale in [repo-audit](../repo-audit/SKILL.md#levels):
+6. **Grade** on the scale in [repo-audit](../SKILL.md#levels):
 
 | Level | In this dimension |
 |---|---|
@@ -43,10 +32,10 @@ Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this au
 
 ## Output
 
-The audit result shape from [repo-audit](../repo-audit/SKILL.md#audit-result), followed by the cycles and the ten worst upward edges, each as `from → to (file:line)`.
+The audit result shape from [repo-audit](../SKILL.md#audit-result), followed by the cycles and the ten worst upward edges, each as `from → to (file:line)`.
 
 ## Not this skill
 
-- Whether folder names and placement make sense: that is [layout-audit](../layout-audit/SKILL.md).
-- The name and place of a catch-all module such as `utils` or `common` belong to [layout-audit](../layout-audit/SKILL.md); its import fan-in and fan-out belong here.
-- The same code written twice in different modules: that is [dup-audit](../dup-audit/SKILL.md).
+- Whether folder names and placement make sense: that is [layout-audit](./layout-audit.md).
+- The name and place of a catch-all module such as `utils` or `common` belong to [layout-audit](./layout-audit.md); its import fan-in and fan-out belong here.
+- The same code written twice in different modules: that is [dup-audit](./dup-audit.md).

@@ -1,19 +1,8 @@
----
-name: ci-audit
-description: "Use when asked whether a project's CI/CD is well designed ('can a bad change reach production', 'why is CI always red', 'how do we roll back'), before tightening the merge process, or as one dimension of a repo audit. Reads the pipeline files and the branch rules, checks which checks actually gate a merge and a deploy, how rollback works, how secrets are scoped, and how reliable the pipeline is, and grades the CI/CD design with the cheapest fixes."
-license: MIT
-metadata:
-  category: engineering
-  parent: repo-audit
-  gives: "Shows whether your pipeline really stops bad changes and ships good ones safely, and where it leaks."
-  zh: "看出流水线是不是真能拦住坏改动、安全地发布好改动，以及漏在哪。"
----
-
 # CI audit
 
 Checks that the pipeline stops a bad change before it merges, ships a good one safely, and can undo a release. Read only.
 
-Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this audit runs alone, make it by running `python3 ../repo-audit/scripts/repo_map.py <repo>` from this skill's folder.
+Start from the map that [repo-audit](../SKILL.md) makes; when this audit runs alone, make it by running `python3 scripts/repo_map.py <repo>` from the repo-audit skill folder.
 
 ## Steps
 
@@ -22,8 +11,8 @@ Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this au
 3. **Find what gates a deploy.** Deploys should come only from the main branch or a tag, after the required checks, with an approval step for production where the risk calls for one. Note any path by which a feature branch or a laptop can deploy to production.
 4. **Check the rollback path.** Is it written down, and has it been used? Builds that produce an immutable artifact named by its commit let you redeploy the previous version. Database migrations that stay backward compatible for one release let you roll back the code without rolling back the data.
 5. **Check secrets and permissions.** Secrets should be scoped per environment, workflows from forks should not receive them, the token each workflow gets should have the least permission it needs, and third-party actions should be pinned to a commit.
-6. **Measure reliability.** Take the last fifty runs on the main branch, for example `gh run list --branch <main> --limit 50 --json conclusion,createdAt,updatedAt,workflowName,attempt`. Record the failure rate and how often runs were re-run (an `attempt` above 1). Note the median time from push to green as context only; [build-audit](../build-audit/SKILL.md) grades speed. Retries built into test commands hide flaky tests; count them as a finding.
-7. **Grade** on the scale in [repo-audit](../repo-audit/SKILL.md#levels):
+6. **Measure reliability.** Take the last fifty runs on the main branch, for example `gh run list --branch <main> --limit 50 --json conclusion,createdAt,updatedAt,workflowName,attempt`. Record the failure rate and how often runs were re-run (an `attempt` above 1). Note the median time from push to green as context only; [build-audit](./build-audit.md) grades speed. Retries built into test commands hide flaky tests; count them as a finding.
+7. **Grade** on the scale in [repo-audit](../SKILL.md#levels):
 
 | Level | In this dimension |
 |---|---|
@@ -35,10 +24,10 @@ Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this au
 
 ## Output
 
-The audit result shape from [repo-audit](../repo-audit/SKILL.md#audit-result), followed by a table of triggers: `trigger | what runs | required? | can deploy?`, and the reliability numbers from step 6 with the date range they cover.
+The audit result shape from [repo-audit](../SKILL.md#audit-result), followed by a table of triggers: `trigger | what runs | required? | can deploy?`, and the reliability numbers from step 6 with the date range they cover.
 
 ## Not this skill
 
-- Pipeline speed (time to green, build time) and how caching would help: that is [build-audit](../build-audit/SKILL.md).
-- Whether the tests themselves are good: that is [test-audit](../test-audit/SKILL.md).
-- Whether lint and type checks are strict enough: that is [guardrail-audit](../guardrail-audit/SKILL.md).
+- Pipeline speed (time to green, build time) and how caching would help: that is [build-audit](./build-audit.md).
+- Whether the tests themselves are good: that is [test-audit](./test-audit.md).
+- Whether lint and type checks are strict enough: that is [guardrail-audit](./guardrail-audit.md).

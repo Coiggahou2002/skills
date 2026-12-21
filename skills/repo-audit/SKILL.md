@@ -1,6 +1,6 @@
 ---
 name: repo-audit
-description: "Use when asked how mature, maintainable or professional a codebase is ('is this amateur or senior work', 'audit this repo', 'what should we fix first'), when taking over a project, or before investing heavily in one. Maps the repository once, runs one audit per dimension in parallel, and returns the level of engineer the code reads like, whether that is enough for the project's stage, and the improvements ranked by value for the cost. Changes no code."
+description: "Use when asked to audit a repository's engineering maturity ('is this amateur or senior work', 'audit this repo', 'what should we fix first'), OR when asked to audit a specific dimension: repo layout, module layering, third-party dependencies, duplicated code, CI/CD reliability, slow builds, agent-readiness, reinvented wheels, test quality, lint/type guardrails, error handling/observability, or secrets hygiene. Maps the repo once and runs one bundled dimension audit or all twelve in parallel. Changes no code."
 license: MIT
 metadata:
   category: engineering
@@ -14,30 +14,30 @@ Judges a repository's engineering maturity from twelve angles at once and says w
 
 ## The audits
 
-Each is its own skill and can also run alone.
+Each dimension lives in `references/` so it loads on demand without cluttering startup context. Run a single matching file when the user asks about one dimension, or run all twelve in parallel for a full repo audit.
 
 | Audit | Asks |
 |---|---|
-| [layout-audit](../layout-audit/SKILL.md) | Can a newcomer guess where things live? |
-| [layering-audit](../layering-audit/SKILL.md) | Do modules depend on each other one way, or in a tangle? |
-| [deps-audit](../deps-audit/SKILL.md) | Are third-party versions locked, updated and free of known holes? |
-| [dup-audit](../dup-audit/SKILL.md) | Do several modules each carry their own copy of the same thing? |
-| [ci-audit](../ci-audit/SKILL.md) | Does the pipeline stop bad changes and ship good ones safely? |
-| [build-audit](../build-audit/SKILL.md) | Is the build fast, cached, and rebuilding only what changed? |
-| [agent-ready-audit](../agent-ready-audit/SKILL.md) | Can a coding agent set up, run and change it from the docs alone? |
-| [wheel-audit](../wheel-audit/SKILL.md) | Does it borrow mature solutions instead of hand-rolling them? |
-| [test-audit](../test-audit/SKILL.md) | Are the tests fast, deterministic and on the paths that matter? |
-| [guardrail-audit](../guardrail-audit/SKILL.md) | Are types, lint and formatting enforced by machines? |
-| [failure-audit](../failure-audit/SKILL.md) | Are errors surfaced, and would you see a failure in production? |
-| [secrets-audit](../secrets-audit/SKILL.md) | Are credentials out of the code and its history? |
+| [layout-audit](references/layout-audit.md) | Can a newcomer guess where things live? |
+| [layering-audit](references/layering-audit.md) | Do modules depend on each other one way, or in a tangle? |
+| [deps-audit](references/deps-audit.md) | Are third-party versions locked, updated and free of known holes? |
+| [dup-audit](references/dup-audit.md) | Do several modules each carry their own copy of the same thing? |
+| [ci-audit](references/ci-audit.md) | Does the pipeline stop bad changes and ship good ones safely? |
+| [build-audit](references/build-audit.md) | Is the build fast, cached, and rebuilding only what changed? |
+| [agent-ready-audit](references/agent-ready-audit.md) | Can a coding agent set up, run and change it from the docs alone? |
+| [wheel-audit](references/wheel-audit.md) | Does it borrow mature solutions instead of hand-rolling them? |
+| [test-audit](references/test-audit.md) | Are the tests fast, deterministic and on the paths that matter? |
+| [guardrail-audit](references/guardrail-audit.md) | Are types, lint and formatting enforced by machines? |
+| [failure-audit](references/failure-audit.md) | Are errors surfaced, and would you see a failure in production? |
+| [secrets-audit](references/secrets-audit.md) | Are credentials out of the code and its history? |
 
-If one of these skills is missing beside this one, install the whole family from the same source; each audit's own folder holds what it needs.
+Helper scripts (`scripts/repo_map.py`, `scripts/inventory.py`) live in this skill folder.
 
 ## Steps
 
 1. **Fix the scope.** Name the repository, the commit (`git rev-parse --short HEAD`) and what is excluded (vendored, generated). Find the project's **stage**: prototype, internal tool, product with users, or platform that others build on. Infer it from the repo and its docs; if it is unclear, ask the human in one question, because the stage sets the bar.
 2. **Map the repository once.** Run `python3 scripts/repo_map.py <repo>` from this skill's folder and keep its output. Every audit starts from this map instead of scanning the repository again, so they all describe the same repository.
-3. **Run the audits in parallel.** Spawn one subagent per audit. Give each the repository path, the map, the stage, and the path of its audit's `SKILL.md`, and ask for its result in the shape under [Audit result](#audit-result). If the host cannot spawn subagents, run the audits one after another. An audit that does not apply (no build step, no CI at all) returns `Level n/a` and one line saying why.
+3. **Run the matching audit(s).** If the user asked for a single dimension (for example CI reliability, slow builds, secrets hygiene, or test quality), read only that file under `references/` and return its report directly. For a full repo audit, spawn one subagent per file under `references/` in parallel, giving each the repository path, the map, the stage, and the reference file path, and ask for its result in the shape under [Audit result](#audit-result). If the host cannot spawn subagents, run them one after another. An audit that does not apply (no build step, no CI at all) returns `Level n/a` and one line saying why.
 4. **Verify before you grade.** For every finding that sets a level of 1 or 2, or that you will rank in the top five, open the cited file or rerun the cited command yourself. Correct or drop what does not hold. A subagent reports a wrong finding in the same confident tone as a right one.
 5. **Grade, rank and write the report** in the shape under [Report](#report). If an earlier report for this repository exists, compare and say what moved.
 

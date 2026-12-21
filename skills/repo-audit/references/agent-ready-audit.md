@@ -1,19 +1,8 @@
----
-name: agent-ready-audit
-description: "Use when asked whether coding agents can work well in a repository ('is this agent-friendly', 'why does the agent keep getting lost here', 'what should AGENTS.md say'), before handing a project to agents, or as one dimension of a repo audit. Reads the entry docs, follows the setup instructions from a clean clone, times a single test, and checks whether rules are scoped, discoverable and machine-checked; grades how far a fresh agent gets on its own."
-license: MIT
-metadata:
-  category: engineering
-  parent: repo-audit
-  gives: "Tells you whether a fresh coding agent could set up your repo, make a small change and prove it works, using nothing but what the repo itself says."
-  zh: "看出一个全新的 agent 只靠仓库本身，能不能装好、改一处、并自己验证。"
----
-
 # Agent-ready audit
 
 Checks whether a coding agent that knows nothing but the repository can make a small change and verify it. Read only, apart from a throwaway clone used to test the setup docs.
 
-Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this audit runs alone, make it by running `python3 ../repo-audit/scripts/repo_map.py <repo>` from this skill's folder.
+Start from the map that [repo-audit](../SKILL.md) makes; when this audit runs alone, make it by running `python3 scripts/repo_map.py <repo>` from the repo-audit skill folder.
 
 ## Steps
 
@@ -27,7 +16,7 @@ Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this au
 5. **Check readability for an agent.** Count source files over 1,000 lines and over 3,000 lines, for example `git ls-files -z | xargs -0 wc -l | grep -v ' total$' | sort -n | tail -20`. Note generated or vendored files that are not marked as such, because an agent will read and edit them.
 6. **Check repeated workflows.** Common tasks (start the app, reset the database, run checks before a push, add a migration) should be one script or one documented command each, not a sequence an agent has to reconstruct.
 7. **Apply the core test.** Pick one small, real change (a log message, a validation rule). Write down whether the docs alone tell an agent where to make it, how to run the relevant tests, and how to know it worked. You do not need to make the change; trace the path and name where it breaks.
-8. **Grade** on the scale in [repo-audit](../repo-audit/SKILL.md#levels):
+8. **Grade** on the scale in [repo-audit](../SKILL.md#levels):
 
 | Level | In this dimension |
 |---|---|
@@ -39,10 +28,10 @@ Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this au
 
 ## Output
 
-The audit result shape from [repo-audit](../repo-audit/SKILL.md#audit-result), followed by the setup log: each step as written in the docs, what happened, and what was missing.
+The audit result shape from [repo-audit](../SKILL.md#audit-result), followed by the setup log: each step as written in the docs, what happened, and what was missing.
 
 ## Not this skill
 
-- Whether the folder structure itself makes sense: that is [layout-audit](../layout-audit/SKILL.md).
-- Whether the tests are fast and reliable as a suite: that is [test-audit](../test-audit/SKILL.md).
-- Whether lint and type checks run in CI: that is [guardrail-audit](../guardrail-audit/SKILL.md).
+- Whether the folder structure itself makes sense: that is [layout-audit](./layout-audit.md).
+- Whether the tests are fast and reliable as a suite: that is [test-audit](./test-audit.md).
+- Whether lint and type checks run in CI: that is [guardrail-audit](./guardrail-audit.md).

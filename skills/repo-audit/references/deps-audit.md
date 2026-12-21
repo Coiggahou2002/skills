@@ -1,19 +1,8 @@
----
-name: deps-audit
-description: "Use when asked whether a project manages its third-party dependencies well ('are our dependencies up to date', 'do we have vulnerable packages', 'why do builds differ between machines'), before an upgrade push, or as one dimension of a repo audit. Checks lockfiles, version ranges, automated updates, outdated and vulnerable packages, duplicate versions and unused dependencies, and grades dependency management with the cheapest fixes."
-license: MIT
-metadata:
-  category: engineering
-  parent: repo-audit
-  gives: "Shows whether your third-party versions are locked, kept current and free of known holes, and what to fix first."
-  zh: "看出第三方依赖有没有锁版本、有没有跟上更新、有没有已知漏洞，以及先修哪个。"
----
-
 # Deps audit
 
 Checks that every build installs the same third-party versions, that those versions are kept current, and that known vulnerabilities get noticed. Read only.
 
-Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this audit runs alone, make it by running `python3 ../repo-audit/scripts/repo_map.py <repo>` from this skill's folder.
+Start from the map that [repo-audit](../SKILL.md) makes; when this audit runs alone, make it by running `python3 scripts/repo_map.py <repo>` from the repo-audit skill folder.
 
 If a tool the steps name (for example `npm outdated`, `pip list --outdated`, `osv-scanner`) is missing and installing it is not allowed, list that check under Not checked instead of estimating.
 
@@ -25,7 +14,7 @@ If a tool the steps name (for example `npm outdated`, `pip list --outdated`, `os
 4. **Measure how far behind.** Use the ecosystem's own command, for example `npm outdated`, `go list -m -u all`, or `pip list --outdated` inside the project's environment. Count major versions behind for the ten most important dependencies.
 5. **Scan for known vulnerabilities.** Run `osv-scanner scan source -r <repo>`, which reads lockfiles of many ecosystems. Or use the ecosystem's tool, such as `npm audit` or `pip-audit -r requirements.txt`. Record the count by severity and how long the oldest fixable one has been open.
 6. **Find duplicates and leftovers.** Look for one library installed at several versions, for example `npm ls <package>` or `cargo tree --duplicates`. Look for dependencies declared but never imported, and imported but never declared. For JavaScript and TypeScript, `npx knip --dependencies` finds both.
-7. **Grade** on the scale in [repo-audit](../repo-audit/SKILL.md#levels):
+7. **Grade** on the scale in [repo-audit](../SKILL.md#levels):
 
 | Level | In this dimension |
 |---|---|
@@ -37,11 +26,11 @@ If a tool the steps name (for example `npm outdated`, `pip list --outdated`, `os
 
 ## Output
 
-The audit result shape from [repo-audit](../repo-audit/SKILL.md#audit-result), followed by a table of the worst dependencies: `name | used version | latest | major versions behind | known vulnerabilities | where declared`.
+The audit result shape from [repo-audit](../SKILL.md#audit-result), followed by a table of the worst dependencies: `name | used version | latest | major versions behind | known vulnerabilities | where declared`.
 
 ## Not this skill
 
-- Whether hand-written code should be replaced by a library: that is [wheel-audit](../wheel-audit/SKILL.md).
-- Credentials or tokens committed to the repository: that is [secrets-audit](../secrets-audit/SKILL.md).
-- Whether installs are cached and fast in CI: that is [build-audit](../build-audit/SKILL.md).
-- Whether CI actions are pinned to a commit: that is [ci-audit](../ci-audit/SKILL.md).
+- Whether hand-written code should be replaced by a library: that is [wheel-audit](./wheel-audit.md).
+- Credentials or tokens committed to the repository: that is [secrets-audit](./secrets-audit.md).
+- Whether installs are cached and fast in CI: that is [build-audit](./build-audit.md).
+- Whether CI actions are pinned to a commit: that is [ci-audit](./ci-audit.md).

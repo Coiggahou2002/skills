@@ -1,19 +1,8 @@
----
-name: layout-audit
-description: "Use when asked whether a codebase is organised sensibly ('where does this go', 'this repo is hard to find your way around', 'should we restructure the folders'), before a restructuring, or as one dimension of a repo audit. Reads the folder tree, the organising principle, entry points, file sizes and naming, and grades how quickly a newcomer can guess where things live, with the cheapest moves to improve it."
-license: MIT
-metadata:
-  category: engineering
-  parent: repo-audit
-  gives: "Shows whether a newcomer can guess where things live in your repository, and which few moves would make it obvious."
-  zh: "看出新人能不能猜到东西放在哪，以及挪哪几处就能一目了然。"
----
-
 # Layout audit
 
 Checks whether the folder tree tells a newcomer where things live: one organising principle, obvious entry points, files of a size a person can read. Read only.
 
-Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this audit runs alone, make it by running `python3 ../repo-audit/scripts/repo_map.py <repo>` from this skill's folder.
+Start from the map that [repo-audit](../SKILL.md) makes; when this audit runs alone, make it by running `python3 scripts/repo_map.py <repo>` from the repo-audit skill folder.
 
 ## Steps
 
@@ -23,7 +12,7 @@ Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this au
 4. **Measure file sizes.** List the largest tracked files with `git ls-files -z -- ':!*.lock' ':!*lock.json' ':!*lock.yaml' ':!*.min.*' | xargs -0 wc -l | grep -v ' total$' | sort -n | tail -20`, adding a `':!<path>'` for each generated folder in the map, so lockfiles and generated output do not crowd out source. Flag source files of more than about a thousand lines and folders with dozens of files side by side and no grouping.
 5. **Check naming.** Look for one case style per language, consistent singular or plural folder names, and one name per concept. Several catch-all folders (`utils`, `helpers`, `common`, `misc`) usually mean no one decided where shared code goes.
 6. **Check what is kept apart.** Generated code, build output and vendored code should sit in their own folders and be ignored or clearly marked. Build output committed beside source is a finding. Tests should follow one placement rule: beside the code, or in a mirrored `tests/` tree.
-7. **Grade** on the scale in [repo-audit](../repo-audit/SKILL.md#levels):
+7. **Grade** on the scale in [repo-audit](../SKILL.md#levels):
 
 | Level | In this dimension |
 |---|---|
@@ -35,10 +24,10 @@ Start from the map that [repo-audit](../repo-audit/SKILL.md) makes; when this au
 
 ## Output
 
-The audit result shape from [repo-audit](../repo-audit/SKILL.md#audit-result), followed by the tree you drew, the ten largest source files with their line counts, and each proposed move as `from → to, because …`.
+The audit result shape from [repo-audit](../SKILL.md#audit-result), followed by the tree you drew, the ten largest source files with their line counts, and each proposed move as `from → to, because …`.
 
 ## Not this skill
 
-- Which modules import which: that is [layering-audit](../layering-audit/SKILL.md).
-- The import fan-in and fan-out of a catch-all folder such as `utils` or `common` belong to [layering-audit](../layering-audit/SKILL.md); its name and place belong here.
-- Whether an agent can set up and run the project from its docs: that is [agent-ready-audit](../agent-ready-audit/SKILL.md).
+- Which modules import which: that is [layering-audit](./layering-audit.md).
+- The import fan-in and fan-out of a catch-all folder such as `utils` or `common` belong to [layering-audit](./layering-audit.md); its name and place belong here.
+- Whether an agent can set up and run the project from its docs: that is [agent-ready-audit](./agent-ready-audit.md).

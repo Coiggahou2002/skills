@@ -11,8 +11,9 @@ Each skill is its own folder and can be installed on its own. The catalog groups
 (for example Engineering, Visual communication); the category is a field in the skill's frontmatter,
 not a folder, because agent hosts look for skills one level deep.
 
-Some skills run others as parts: `repo-audit` maps a repository once and runs twelve dimension audits
-in parallel, each of which also works alone. Install the parent and its parts together.
+Skills keep startup context lean by loading sub-guides on demand: `repo-audit` bundles its twelve
+dimension audits under `references/` (run one dimension alone or all twelve in parallel) without
+adding twelve extra top-level skill entries.
 
 ## Install
 
