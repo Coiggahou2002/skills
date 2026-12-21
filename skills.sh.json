@@ -6,6 +6,7 @@
       "title": "Engineering",
       "description": "Building and changing code.",
       "skills": [
+        "agent-disk-cleanup",
         "classic-problem",
         "distributed-system-audit",
         "look-before-you-build",
