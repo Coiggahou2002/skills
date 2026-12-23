@@ -101,7 +101,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
         addEventListener('message', (e) => {
           if (!e.data || e.data.rsFrame !== 1) return;
           for (const f of frames()) if (f.contentWindow === e.source) {
-            const h = Math.min(Math.max(Number(e.data.h) || 0, 120), 2400);
+            const h = Math.min(Math.max((Number(e.data.h) || 0) + 2, 120), 2400);
             if (f.dataset.h !== String(h)) { f.dataset.h = String(h); f.style.height = `${h}px`; }
             if (!f.dataset.themed) { f.dataset.themed = '1'; themeTo(f.contentWindow); }
           }
