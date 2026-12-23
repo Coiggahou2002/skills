@@ -56,6 +56,10 @@ When only part of a sentence was removed, keep the row as kept and put the remov
 
 Draw the same figure. The left column shows every block with its size; the asked-about section is blue. The right column has one zoom box for that section with its key sentences, all tagged kept. The footer says "No change; location only".
 
+## Check the render
+
+Screenshot both `?theme=light` and `?theme=dark` with a headless browser and inspect the PNG before handing back, even when you do not open a browser window. Confirm the figure renders (not a blank page from an unclosed comment) and every sentence clears the right edge of its row (`x=250` on the left, `x=650` on the right) by at least 6 px; wrap any tight line into a two-line `height="42"` row and adjust the zoom card height and its bottom `.zl` / `.zcone` coordinate together.
+
 ## Deliver to a pull request
 
 1. Export a 2x PNG in the light theme with any headless Chrome or Chromium (`CHROME` is its binary):

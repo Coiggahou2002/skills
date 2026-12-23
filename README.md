@@ -17,11 +17,15 @@ adding twelve extra top-level skill entries.
 
 ## Install
 
-**Claude Code** (as a plugin):
+**Claude Code** (whole pack as a plugin, or one skill through the [skills CLI](https://skills.sh)):
 
 ```
 /plugin marketplace add Coiggahou2002/skills
 /plugin install rory-skills@rory-skills
+```
+
+```
+npx skills add Coiggahou2002/skills -a claude-code --skill <name>
 ```
 
 **Codex, Antigravity, OpenCode** and other agents, through the [skills CLI](https://skills.sh):
