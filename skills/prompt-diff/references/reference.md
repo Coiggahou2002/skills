@@ -4,7 +4,7 @@ Layout rules for `template.html`, the "asked where" variant, and delivery to a p
 
 ## Where the text lands
 
-A typical model call is assembled in this order. Confirm yours from the code and, where possible, from a captured request.
+A typical model call is assembled in this order. Confirm yours from the code that builds the request.
 
 | Block | Usually contains |
 |---|---|
@@ -14,9 +14,9 @@ A typical model call is assembled in this order. Confirm yours from the code and
 | Memory | Notes the agent saved earlier. |
 | Runtime context | Time, timezone, workspace, and runtime contracts such as a final-answer rule. |
 | Tool definitions | Tool names, descriptions and input schemas. |
-| Conversation history | Summaries of compacted turns, user messages, tool calls and tool results, including any instructions a tool returns. |
+| Conversation history | One slot, sized from its budget in the assembly code. If the code itself defines instructions that a tool returns, name them here from that source. |
 
-Label each block with its approximate size in characters or tokens. Prefer a median over several real calls; otherwise estimate from the source and say so.
+Label each block with its approximate size in characters or tokens. Work it out from the template text, the context-budget constants or the project's token counter, and say it is an estimate. Everything on the figure comes from source files; never open conversation logs or message payloads to fill it in.
 
 ## Layout (`template.html`)
 
@@ -55,6 +55,10 @@ When only part of a sentence was removed, keep the row as kept and put the remov
 ## Asked where, nothing changed
 
 Draw the same figure. The left column shows every block with its size; the asked-about section is blue. The right column has one zoom box for that section with its key sentences, all tagged kept. The footer says "No change; location only".
+
+## Check the render
+
+Screenshot both `?theme=light` and `?theme=dark` with a headless browser and inspect the PNG before handing back, even when you do not open a browser window. Confirm the figure renders (not a blank page from an unclosed comment) and every sentence clears the right edge of its row (`x=250` on the left, `x=650` on the right) by at least 6 px; wrap any tight line into a two-line `height="42"` row and adjust the zoom card height and its bottom `.zl` / `.zcone` coordinate together.
 
 ## Deliver to a pull request
 

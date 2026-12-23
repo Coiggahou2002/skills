@@ -12,7 +12,7 @@ export const S = {
   how: { en: (n) => `Works on its own when the situation matches, or type /${n}.`, zh: (n) => `情况匹配时自动用，也可以输入 /${n} 调用。` },
   otherAgents: { en: 'Other agents', zh: '其他 agent' },
   dshNote: { en: "Installs into this project's .agents/skills, which DeepSeek Harness reads.", zh: '装进当前项目的 .agents/skills，DeepSeek Harness 会从这里读。' },
-  otherNote: { en: 'Asks which of your agents to install into.', zh: '会问你装进哪几个 agent。' },
+  otherNote: { en: 'Installs into .agents/skills (Cursor, Windsurf, Copilot, Cline, Amp and others). May also ask which other agents to add.', zh: '装进 .agents/skills（Cursor、Windsurf、Copilot、Cline、Amp 等都读这里），可能还会问你要不要加装到别的 agent。' },
   packNote: { en: 'Installs the whole pack.', zh: '会装上整个包。' },
   skillNote: { en: '', zh: '原文是英文，agent 读的就是这一份。' },
   runs: { en: (n) => `Runs these ${n} sub-skills`, zh: (n) => `会调度下面 ${n} 个子 skill` },

@@ -1,8 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Runtime topology: dual-track build runners</title>
 <!--
-  Runtime-topology template. Copy this file, then edit <svg id="fig"> and the table under it. 680 wide;
-  change the viewBox height and the background rect height together. Colours come only from the CSS tokens:
+  Runtime-topology template. Copy this file, then replace only the figure and the table between the FIG_START
+  and FIG_END markers in the body; leave the head and its styles as they are. 680 wide; change the viewBox
+  height and the background rect height together. Colours come only from the CSS tokens:
   blue = new or direct path, cool grey = legacy or neutral, red = blocked now.
   (a) Entries split by route (.bx.h new, .bx legacy), then the main service as ONE .svc card
       (header band .hd-bg + .hd-line) with two route slots.
@@ -73,6 +74,7 @@ table.gloss code{font-family:var(--mono);font-size:10.6px;color:var(--ink);backg
 <script>(()=>{const t=new URLSearchParams(location.search).get('theme');if(t)document.documentElement.dataset.theme=t;})()</script>
 </head><body>
 <div class="wrap">
+<!-- FIG_START -->
 <svg id="fig" viewBox="0 0 680 852" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dual-track routing and on-disk layout across build-api, fleet-control and worker VMs">
 <defs>
   <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mk" d="M2 1L8 5L2 9"/></marker>
@@ -270,5 +272,6 @@ table.gloss code{font-family:var(--mono);font-size:10.6px;color:var(--ink);backg
     <tr><td>⑥ Dual-track lock contention</td><td>① sets <code>fleet.hosts.host_busy_until</code> to now + 5m, so the gate in <code>internal/fleet/upgrade_gate.go</code> cannot move <code>/opt/toolchain/</code> to v1.9. Legacy jobs on ⑤ wait for that upgrade and time out at 3m</td></tr>
   </tbody>
 </table>
+<!-- FIG_END -->
 </div>
 </body></html>

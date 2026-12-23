@@ -1,8 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Where the prompt changed</title>
 <!--
-  Prompt-diff template. Copy this file and edit only the content of <svg id="fig">. 680 wide; change the
-  viewBox height and the background rect height together. Colours come only from the CSS tokens below.
+  Prompt-diff template. Copy this file and replace only the figure between the FIG_START and FIG_END
+  markers in the body; leave the head and its styles as they are. 680 wide; change the viewBox height and
+  the background rect height together. Colours come only from the CSS tokens below.
   (a) Left: the whole prompt the model reads, drawn as one folded-corner document (.bx.w + .fold).
       Blocks in real assembly order (.bl), unchanged rows (.bx), changed sections (.bx.h + .bar).
   (b) Right: one zoom card (.bx.w) per changed section in the same order, connected by non-crossing
@@ -65,6 +66,7 @@ text{font-family:var(--font);text-rendering:geometricPrecision}
 </style>
 <script>(()=>{const t=new URLSearchParams(location.search).get('theme');if(t)document.documentElement.dataset.theme=t;})()</script>
 </head><body>
+<!-- FIG_START -->
 <svg id="fig" viewBox="0 0 680 768" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Where the prompt changed">
 <rect width="680" height="768" style="fill:var(--bg)"/>
 
@@ -206,4 +208,5 @@ text{font-family:var(--font);text-rendering:geometricPrecision}
 
 <text x="20" y="746" class="cap">Figure 1<tspan dx="10" class="cap-sub">Where the assistant prompt changed, and which sentences changed</tspan></text>
 </svg>
+<!-- FIG_END -->
 </body></html>
