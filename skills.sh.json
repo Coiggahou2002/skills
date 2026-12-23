@@ -23,6 +23,7 @@
         "component-survey",
         "design-options",
         "prompt-diff",
+        "runtime-topology",
         "ui-proof",
         "ui-subtraction"
       ]

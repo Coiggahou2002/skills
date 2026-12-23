@@ -1,0 +1,274 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Runtime topology: dual-track build runners</title>
+<!--
+  Runtime-topology template. Copy this file, then edit <svg id="fig"> and the table under it. 680 wide;
+  change the viewBox height and the background rect height together. Colours come only from the CSS tokens:
+  blue = new or direct path, cool grey = legacy or neutral, red = blocked now.
+  (a) Entries split by route (.bx.h new, .bx legacy), then the main service as ONE .svc card
+      (header band .hd-bg + .hd-line) with two route slots.
+  Middle: the left lane stays open for direct traffic (.eh, labels boxed inside the line); the control plane is
+      ONE .svc card on the right (.e legacy, .eh.d on-demand). One X channel per edge, numbered, no crossings.
+      A live failure is a red tag (.tg + .tl) on the edge it blocks.
+  (b) Left 2/3: one focus host opened into processes, private folders and the shared volume. The folder
+      behind the failure is red dashed (.cd). Right 1/3: the rest of the fleet as a 3-card deck.
+  Below the figure: table.gloss maps every name in the figure to code or a runtime location.
+  All names and numbers here are sample data. Replace every one with a fact you checked.
+-->
+<style>
+:root{
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,"Noto Sans","PingFang SC",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Monaco,Consolas,monospace;
+  --bg:#FFFFFF;--card:#FFFFFF;--cardb:#D5DAE1;--hd-bg:#F6F8FA;--fold-fill:#EDF0F4;--ink:#11181F;--t:#2B3440;--s:#5F6B7A;--box:#F4F6F9;--boxb:#E1E6EC;--ar:#8A94A3;--dash:#8FB0DE;--line:#E7EBF0;--cone:rgba(47,107,216,.06);--hi:#EAF1FD;--hib:#9DBDF0;--hit:#13366F;--his:#2A5AA8;--dot:#2F6BD8;--cf:#FDEEEC;--cb:#EDB0A8;--ct:#7F1D1D;--cs:#B4372B;--pill:#E6EAF0;--pill-h:#CFE0FA;--pill-e:#F3F7FE;--pill-r:#F8D6D1
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F1318;--card:#161B22;--cardb:#2D343E;--hd-bg:#1B2129;--fold-fill:#222933;--ink:#EEF2F6;--t:#D2D9E1;--s:#8D98A6;--box:#1C222B;--boxb:#2B323C;--ar:#7D8794;--dash:#3D639E;--line:#242B34;--cone:rgba(88,150,255,.09);--hi:#13233D;--hib:#2F5A9A;--hit:#C4DAFF;--his:#82AEF5;--dot:#5B93F0;--cf:#3A1715;--cb:#9B3B31;--ct:#FFD0CA;--cs:#F59A8E;--pill:#2A313B;--pill-h:#1D3A66;--pill-e:#132036;--pill-r:#5A231E
+}}
+:root[data-theme="dark"]{
+  --bg:#0F1318;--card:#161B22;--cardb:#2D343E;--hd-bg:#1B2129;--fold-fill:#222933;--ink:#EEF2F6;--t:#D2D9E1;--s:#8D98A6;--box:#1C222B;--boxb:#2B323C;--ar:#7D8794;--dash:#3D639E;--line:#242B34;--cone:rgba(88,150,255,.09);--hi:#13233D;--hib:#2F5A9A;--hit:#C4DAFF;--his:#82AEF5;--dot:#5B93F0;--cf:#3A1715;--cb:#9B3B31;--ct:#FFD0CA;--cs:#F59A8E;--pill:#2A313B;--pill-h:#1D3A66;--pill-e:#132036;--pill-r:#5A231E
+}
+*{box-sizing:border-box}
+body{margin:0;padding:12px 12px 20px;background:var(--bg);color:var(--t);font-family:var(--font)}
+.wrap{max-width:680px;margin:0 auto}
+svg{display:block;width:680px;max-width:100%;height:auto;background:var(--bg)}
+text{font-family:var(--font);text-rendering:geometricPrecision}
+.svc{fill:var(--card);stroke:var(--ar);stroke-width:1}
+.bx{fill:var(--box);stroke:var(--ar);stroke-opacity:.5;stroke-width:.75;stroke-linejoin:round}
+.bx.h{fill:var(--hi);stroke:var(--hib);stroke-opacity:1;stroke-width:.85}
+.bx.w{fill:var(--card)}
+.bx.d{fill:none;stroke-opacity:1;stroke-dasharray:3 2.5}
+.cd{fill:var(--cf);stroke:var(--cs);stroke-width:.9;stroke-dasharray:3 2.5;stroke-linejoin:round}
+.win{fill:var(--card);stroke:var(--hib);stroke-width:1.1}
+.hd-bg{fill:var(--hd-bg)}.hd-bg.h{fill:var(--hi)}
+.hd-line{stroke:var(--line);stroke-width:.75}.hd-line.h{stroke:var(--hib)}
+.dot{fill:var(--ar);fill-opacity:.5}.dot.h{fill:var(--dot);fill-opacity:1}
+.bar{fill:var(--dot)}
+.note{fill:var(--card);stroke:var(--hib);stroke-width:.85}
+.mask{fill:var(--bg)}
+.sec{font-size:13px;font-weight:600;fill:var(--ink);letter-spacing:-.01em}
+.sec-idx{fill:var(--s);font-weight:500}
+.tt{font-size:12.5px;font-weight:600;fill:var(--ink);letter-spacing:-.01em}.tt.h{fill:var(--hit)}
+.hd-sub{font-size:11px;fill:var(--s);font-weight:400;letter-spacing:0}
+.ss{font-size:11px;fill:var(--s)}.ss.h{fill:var(--his)}
+.sm{font-size:10px}
+.mono{font-family:var(--mono);font-size:10.4px;font-weight:600;letter-spacing:-.015em;fill:var(--t)}.mono.h{fill:var(--hit)}.mono.c{fill:var(--ct)}.mono.sm{font-size:10px}
+.e{fill:none;stroke:var(--ar);stroke-width:1.15}.e.d{stroke-width:.9;stroke-dasharray:2.5 2.5}
+.eh{fill:none;stroke:var(--dot);stroke-width:1.25}.eh.d{stroke-width:1.1;stroke-dasharray:3 2.5}
+.mk{fill:none;stroke:var(--ar);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.mkh{fill:none;stroke:var(--dot);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.ic{fill:none;stroke:var(--s);stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
+.ich{fill:none;stroke:var(--his);stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
+.dv{stroke:var(--cardb);stroke-width:.9;stroke-dasharray:2.5 2.5}
+.tg{fill:var(--cf);stroke:var(--cb);stroke-width:.8}
+.tgt{font-size:11.5px;font-weight:600;fill:var(--ct)}.tgs{font-size:10.5px;fill:var(--cs)}
+.tl{stroke:var(--cs);stroke-width:1;stroke-dasharray:2 2}
+.fn{font-size:11.2px;fill:var(--s)}
+.cap{font-size:12.5px;font-weight:700;fill:var(--ink);letter-spacing:-.01em}
+.cap-sub{font-weight:500;fill:var(--t)}
+table.gloss{width:94.12%;margin:14px 2.94% 0;border-collapse:collapse;table-layout:fixed;font-size:12px;line-height:1.6;color:var(--t)}
+table.gloss th,table.gloss td{border-top:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+table.gloss th{font-weight:600;color:var(--ink);background:var(--hd-bg);border-bottom:1px solid var(--cardb)}
+table.gloss th:first-child,table.gloss td:first-child{width:36%}
+table.gloss code{font-family:var(--mono);font-size:10.6px;color:var(--ink);background:var(--box);padding:1px 5px;border-radius:3px;display:inline-block;max-width:100%;line-height:1.5}
+</style>
+<script>(()=>{const t=new URLSearchParams(location.search).get('theme');if(t)document.documentElement.dataset.theme=t;})()</script>
+</head><body>
+<div class="wrap">
+<svg id="fig" viewBox="0 0 680 852" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dual-track routing and on-disk layout across build-api, fleet-control and worker VMs">
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mk" d="M2 1L8 5L2 9"/></marker>
+  <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mkh" d="M2 1L8 5L2 9"/></marker>
+</defs>
+<rect width="680" height="852" class="mask"/>
+
+<!-- ===== (a) entries and main service ===== -->
+<text x="20" y="25" class="sec"><tspan class="sec-idx">(a)</tspan> Entry triggers, main API service and fleet control plane</text>
+
+<rect x="20" y="38" width="312" height="54" rx="4" class="bx h"/>
+<path d="M35 53h20a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H35a3 3 0 0 1-3-3V56a3 3 0 0 1 3-3ZM38 61l4 4-4 4M46 69h6" class="ich"/>
+<text x="68" y="60" class="tt h">Interactive builds (canary route)</text>
+<text x="68" y="78" class="ss h">CLI push · PR checks · live cancel (canary orgs)</text>
+
+<rect x="348" y="38" width="312" height="54" rx="4" class="bx"/>
+<circle cx="370" cy="65" r="11" class="ic"/><path class="ic" d="M370 59v6l4 3"/>
+<text x="392" y="60" class="tt">Background jobs + remaining orgs</text>
+<text x="392" y="78" class="ss">nightly cron · webhooks · retries (legacy route)</text>
+
+<path d="M176 92V117" class="eh" marker-end="url(#ah)"/>
+<path d="M504 92V117" class="e" marker-end="url(#a)"/>
+
+<!-- main service: one box, two route slots -->
+<rect x="20" y="118" width="640" height="92" rx="5" class="svc"/>
+<path class="hd-bg" d="M20.5 123a4.5 4.5 0 0 1 4.5-4.5H655a4.5 4.5 0 0 1 4.5 4.5V146H20.5Z"/>
+<line x1="20.5" y1="146" x2="659.5" y2="146" class="hd-line"/>
+<text x="34" y="137" class="tt">build-api<tspan dx="9" class="hd-sub">api-web + queue-workers · image build-api:v2.14 · flag runner-pull on for canary orgs</tspan></text>
+
+<rect x="34" y="154" width="298" height="48" rx="4" class="bx h"/><rect x="38.5" y="161" width="2.5" height="34" rx="1.25" class="bar"/>
+<text x="49" y="174" class="tt h">Runner pull queue /api/v2/runs/*</text>
+<text x="49" y="191" class="ss h">enqueue frees HTTP worker in &lt;0.1 s · async settle</text>
+
+<rect x="344" y="154" width="302" height="48" rx="4" class="bx"/>
+<text x="356" y="174" class="tt">Legacy RPC forwarder rpc_dispatch</text>
+<text x="356" y="191" class="ss">holds worker thread until job exits · pull_mode=false</text>
+
+<!-- ===== middle: direct lane on the left, control plane on the right ===== -->
+
+<!-- 2: runner claims work directly -->
+<path d="M92 438V211" class="eh" marker-end="url(#ah)"/>
+<rect x="20" y="250" width="144" height="48" rx="4" class="bx h"/>
+<text x="92" y="270" class="tt h" text-anchor="middle" style="font-size:12px">② HTTPS direct claim</text>
+<text x="92" y="287" class="ss h" text-anchor="middle" style="font-size:10.5px">claim · heartbeat · cancel</text>
+
+<!-- 3: runner uploads logs and settles -->
+<path d="M231 438V211" class="eh" marker-end="url(#ah)"/>
+<rect x="172" y="250" width="118" height="48" rx="4" class="bx h"/>
+<text x="231" y="270" class="tt h" text-anchor="middle" style="font-size:12px">③ Log tar + settle</text>
+<text x="231" y="287" class="ss h" text-anchor="middle">/runs/{id}/complete</text>
+
+<rect x="27" y="316" width="256" height="22" rx="11" class="note"/>
+<text x="155" y="331" class="ss h" text-anchor="middle">Straight to build-api, bypassing fleet-control</text>
+
+<!-- 1: wake and lease -->
+<path d="M302 210V288H321" class="eh d" marker-end="url(#ah)"/>
+<text x="310" y="235" class="ss h">① wake + extend host lease 5m</text>
+
+<!-- 4: legacy sync call -->
+<path d="M524 210V249" class="e" marker-end="url(#a)"/>
+<text x="532" y="235" class="ss">④ /v1/exec sync call</text>
+
+<!-- control plane: one box -->
+<rect x="322" y="250" width="338" height="76" rx="5" class="svc"/>
+<path class="hd-bg" d="M322.5 255a4.5 4.5 0 0 1 4.5-4.5H655a4.5 4.5 0 0 1 4.5 4.5V277H322.5Z"/>
+<line x1="322.5" y1="277" x2="659.5" y2="277" class="hd-line"/>
+<text x="334" y="268" class="tt">fleet-control<tspan dx="9" class="hd-sub">control plane</tspan></text>
+<text x="334" y="296" class="ss">VM wake/suspend · reverse WS gateway · hot-upgrade gate</text>
+<text x="334" y="313" class="ss">fleet.hosts: host_busy_until lock + toolchain version</text>
+
+<!-- 1 continued: resume the VM -->
+<path d="M334 326V437" class="eh d" marker-end="url(#ah)"/>
+<text x="327" y="372" class="ss h" text-anchor="end">① resume</text>
+
+<!-- 5: tunnel to runner 1, and to the rest of the fleet -->
+<path d="M356 326V437" class="e" marker-end="url(#a)"/>
+<path d="M590 326V425" class="e" marker-end="url(#a)"/>
+<text x="597" y="362" class="ss">⑤ WS</text>
+<text x="597" y="377" class="ss">tunnel</text>
+
+<!-- 6: red tag pinned to the blocked edge -->
+<line x1="356" y1="369" x2="370" y2="369" class="tl"/>
+<rect x="370" y="338" width="212" height="62" rx="5" class="tg"/>
+<text x="380" y="356" class="tgt">⑥ Dual-track lock contention</text>
+<text x="380" y="373" class="tgs">① locks host 5m → blocks v1.9</text>
+<text x="380" y="389" class="tgs">upgrade → ⑤ times out at 3m</text>
+
+<!-- ===== (b) worker VMs ===== -->
+<line x1="20" y1="407" x2="660" y2="407" class="dv"/>
+<rect x="16" y="410" width="306" height="19" class="mask"/>
+<text x="20" y="424" class="sec"><tspan class="sec-idx">(b)</tspan> Worker VMs and on-disk directory layout</text>
+
+<!-- focus host -->
+<rect x="20" y="438" width="422" height="320" rx="6" class="win"/>
+<path d="M20.6 462V444a5.4 5.4 0 0 1 5.4-5.4H436a5.4 5.4 0 0 1 5.4 5.4V462Z" class="hd-bg h"/>
+<line x1="20" y1="462" x2="442" y2="462" class="hd-line h"/>
+<circle cx="31" cy="450" r="2.6" class="dot h"/><circle cx="40" cy="450" r="2.6" class="dot h"/><circle cx="49" cy="450" r="2.6" class="dot h"/>
+<text x="62" y="454.5" class="tt h">Runner 1 · vm-canary-01 (dual-track canary host)</text>
+
+<!-- processes -->
+<rect x="34" y="470" width="226" height="52" rx="4" class="bx h"/><rect x="38.5" y="477" width="2.5" height="38" rx="1.25" class="bar"/>
+<text x="49" y="492" class="tt h">run-worker daemon (v0.8.2)</text>
+<text x="49" y="509" class="ss h">②③ pulls interactive builds directly</text>
+
+<rect x="272" y="470" width="156" height="52" rx="4" class="bx"/>
+<text x="284" y="492" class="tt">host-agent</text>
+<text x="284" y="509" class="ss">⑤ runs cron &amp; webhooks</text>
+
+<path d="M129 522V556" class="eh d"/>
+<path d="M333 522V556" class="e d"/>
+
+<!-- private folders, new route -->
+<path class="bx h" d="M34 550h52l6 6h132v38H34Z"/>
+<text x="43" y="571" class="mono h">/run/run-worker/</text>
+<text x="43" y="587" class="ss h">node.json token (root tmpfs)</text>
+
+<path class="bx h" d="M34 602h52l6 6h132v38H34Z"/>
+<text x="43" y="623" class="mono h">/var/lib/worker/runs/</text>
+<text x="43" y="639" class="ss h">active RunSpec, pending log tar</text>
+
+<!-- legacy folder and the blocked toolchain folder -->
+<path class="bx" d="M238 550h52l6 6h132v38H238Z"/>
+<text x="247" y="571" class="mono">/var/lib/agent/scratch/</text>
+<text x="247" y="587" class="ss">legacy tunnel runtime dir</text>
+
+<path class="cd" d="M238 602h52l6 6h132v38H238Z"/>
+<text x="247" y="623" class="mono c">/opt/toolchain/</text>
+<text x="247" y="639" class="tgs">v1.8 (upgrade to v1.9 blocked)</text>
+
+<!-- shared persistent volume -->
+<rect x="34" y="656" width="394" height="90" rx="5" class="bx"/>
+<text x="44" y="674" class="tt" style="font-size:11.5px">Shared persistent volume /srv/work (reused by both routes)</text>
+
+<path class="bx w" d="M42 683h38l5 5h81v48H42Z"/>
+<text x="50" y="707" class="mono sm">/srv/work/repos/</text>
+<text x="50" y="723" class="ss sm">checkouts · gid 2000</text>
+
+<path class="bx w" d="M169 683h38l5 5h81v48H169Z"/>
+<text x="177" y="707" class="mono sm">/srv/work/homes/</text>
+<text x="177" y="723" class="ss sm">HOME · uid 2001+</text>
+
+<path class="bx w" d="M296 683h38l5 5h81v48H296Z"/>
+<text x="304" y="707" class="mono sm">/srv/work/cache/</text>
+<text x="304" y="723" class="ss sm">build &amp; layer cache</text>
+
+<!-- rest of the fleet: 3-card deck -->
+<rect x="472" y="426" width="188" height="320" rx="6" class="bx w" opacity=".55"/>
+<rect x="466" y="432" width="188" height="320" rx="6" class="bx w" opacity=".8"/>
+<rect x="460" y="438" width="190" height="320" rx="6" class="bx w"/>
+<path d="M460.5 462V444a5.5 5.5 0 0 1 5.5-5.5H644a5.5 5.5 0 0 1 5.5 5.5V462Z" class="hd-bg"/>
+<line x1="460" y1="462" x2="650" y2="462" class="hd-line"/>
+<circle cx="471" cy="450" r="2.4" class="dot"/><circle cx="479" cy="450" r="2.4" class="dot"/><circle cx="487" cy="450" r="2.4" class="dot"/>
+<text x="498" y="454.5" class="tt" style="font-size:11.5px">Runners 2..16 · 15 hosts</text>
+
+<rect x="472" y="470" width="166" height="52" rx="4" class="bx"/>
+<text x="484" y="492" class="tt">host-agent only</text>
+<text x="484" y="509" class="ss">⑤ every job arrives on WS</text>
+
+<rect x="472" y="530" width="166" height="28" rx="4" class="bx d"/>
+<text x="484" y="548" class="ss" style="font-size:10.5px">run-worker inactive (flag off)</text>
+
+<path class="bx" d="M472 566h42l5 5h119v38H472Z"/>
+<text x="481" y="587" class="mono">/opt/toolchain/</text>
+<text x="481" y="602" class="ss">v1.9 (no lock clash)</text>
+
+<path class="bx" d="M472 618h42l5 5h119v38H472Z"/>
+<text x="481" y="639" class="mono">/var/lib/agent/scratch/</text>
+<text x="481" y="654" class="ss">legacy tunnel runtime dir</text>
+
+<path class="bx" d="M472 670h42l5 5h119v64H472Z"/>
+<text x="481" y="692" class="mono">/srv/work/{repos,</text>
+<text x="481" y="708" class="mono">homes, cache}</text>
+<text x="481" y="725" class="ss">checkouts · HOME · cache</text>
+
+<!-- ===== footer: fleet counts, line legend, caption ===== -->
+<line x1="20" y1="776" x2="660" y2="776" class="hd-line"/>
+<text x="20" y="796" class="fn">Sample data. Fleet: 1 dual-track canary host (vm-canary-01) + 15 standard hosts on the legacy route only</text>
+<path d="M20 812H42" class="eh"/><text x="48" y="816" class="fn">new direct route</text>
+<path d="M151 812H173" class="e"/><text x="179" y="816" class="fn">legacy route via fleet-control</text>
+<path d="M349 812H371" class="eh d"/><text x="377" y="816" class="fn">on-demand wake, disk access</text>
+<rect x="553" y="807" width="22" height="10" rx="2" class="cd"/><text x="581" y="816" class="fn">blocked now</text>
+<text x="20" y="840" class="cap">Figure 1<tspan dx="10" class="cap-sub">Dual-track routing and on-disk layout across build-api, fleet-control and worker VMs</tspan></text>
+</svg>
+
+<table class="gloss">
+  <thead>
+    <tr><th>In figure / path</th><th>Code module / runtime location</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>build-api</code></td><td>Deployments <code>api-web</code> + <code>queue-workers</code>. New route: <code>src/runs/pull_queue.py</code>; legacy route: <code>src/dispatch/rpc_dispatch.py</code></td></tr>
+    <tr><td><code>fleet-control</code></td><td>Deployment <code>fleet-control</code>, source in <code>internal/fleet/</code>: VM wake and suspend, reverse WS gateway, toolchain hot-upgrade gate</td></tr>
+    <tr><td><code>run-worker</code> (new route)</td><td>Claims interactive builds of canary orgs from <code>build-api</code> directly. Started on the VM with <code>/usr/local/bin/run-worker up --state-dir /run/run-worker</code></td></tr>
+    <tr><td><code>host-agent</code> (legacy route)</td><td>On the VM: <code>/usr/local/bin/host-agent</code>. Receives cron, webhook and retry jobs, plus every job of the remaining orgs, over the <code>fleet-control</code> tunnel</td></tr>
+    <tr><td><code>/srv/work/{repos,homes,cache}</code></td><td>Persistent disk mounted by <code>internal/agent/mounts.go</code>. <code>run-worker</code> reuses what <code>host-agent</code> created: runner users from <code>uid 2001</code> up, checkouts under <code>gid 2000</code>, and the caches</td></tr>
+    <tr><td>⑥ Dual-track lock contention</td><td>① sets <code>fleet.hosts.host_busy_until</code> to now + 5m, so the gate in <code>internal/fleet/upgrade_gate.go</code> cannot move <code>/opt/toolchain/</code> to v1.9. Legacy jobs on ⑤ wait for that upgrade and time out at 3m</td></tr>
+  </tbody>
+</table>
+</div>
+</body></html>
