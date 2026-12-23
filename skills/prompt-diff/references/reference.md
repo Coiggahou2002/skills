@@ -4,7 +4,7 @@ Layout rules for `template.html`, the "asked where" variant, and delivery to a p
 
 ## Where the text lands
 
-A typical model call is assembled in this order. Confirm yours from the code and, where possible, from a captured request.
+A typical model call is assembled in this order. Confirm yours from the code that builds the request.
 
 | Block | Usually contains |
 |---|---|
@@ -14,9 +14,9 @@ A typical model call is assembled in this order. Confirm yours from the code and
 | Memory | Notes the agent saved earlier. |
 | Runtime context | Time, timezone, workspace, and runtime contracts such as a final-answer rule. |
 | Tool definitions | Tool names, descriptions and input schemas. |
-| Conversation history | Summaries of compacted turns, user messages, tool calls and tool results, including any instructions a tool returns. |
+| Conversation history | One slot, sized from its budget in the assembly code. If the code itself defines instructions that a tool returns, name them here from that source. |
 
-Label each block with its approximate size in characters or tokens. Prefer a median over several real calls; otherwise estimate from the source and say so.
+Label each block with its approximate size in characters or tokens. Work it out from the template text, the context-budget constants or the project's token counter, and say it is an estimate. Everything on the figure comes from source files; never open conversation logs or message payloads to fill it in.
 
 ## Layout (`template.html`)
 

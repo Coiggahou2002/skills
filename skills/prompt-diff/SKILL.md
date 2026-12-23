@@ -23,13 +23,13 @@ Output folder: `OUT_DIR`, default `./diagrams/` in the current project. One file
 
 ## Steps
 
-1. **Find the real order.** Read the code that assembles the prompt (the block list, the section tree), not your memory of it. Where you can, read what the model actually receives: the system part, the tool definitions, then the conversation history (summaries, user turns, tool calls and their results). Note each block's approximate size, measured from real calls when you have them, otherwise estimated and labelled as an estimate.
+1. **Find the real order.** Read the code that assembles the prompt (the block list, the section tree), not your memory of it. Follow it through the static prompt templates and the tool schema definitions to the slot where conversation history goes. Take each block's approximate size from the template text, the context-budget constants or the project's token counter, and label it as an estimate. Work from source files only: draw the history slot from its budget in the assembly code, and never open conversation logs or message payloads.
 2. **Find every copy.** Search for every other place that states the same behaviour (system rules, a channel note, the runtime contract, a tool description). Each copy you change goes on the figure; a copy you leave saying the old thing is a contradiction to fix before drawing.
-3. Copy [template.html](template.html) to `OUT_DIR`. Edit only `<svg id="fig">`.
+3. Copy [template.html](template.html) to `OUT_DIR`. Replace only the SVG between `<!-- FIG_START -->` and `<!-- FIG_END -->`; keep everything above `<!-- FIG_START -->` (`<head>` and `<style>`) untouched.
 4. **Left column (a)**: the assembled prompt as one folded-corner document. Blocks numbered in real order, each with its size. One row per section; unchanged neighbours may share one grey row. A changed section is blue, titled with its name and subtitled `section key · file:line`.
 5. **Right column (b)**: one zoom box per changed section, stacked in the same order as the left, joined by two dashed zoom lines that both start on that one left row. Inside, one row per sentence in source order, paraphrased in the reader's language, tagged kept, added, example or removed (struck through). Layout rules and sizes are in [references/reference.md](references/reference.md).
 6. **Footer**: the measured effect (for example "8 fixed questions × 2 runs: mean reply 221 → 152 characters"), or "Effect not measured". Never leave it blank. Then the legend and a caption.
-7. Render it and look: no clipped text, no overlapping boxes, each pair of zoom lines starts and ends on the same box, the pairs do not cross.
+7. Render it and look. Confirm the page is not blank (for example, an unclosed HTML comment swallowing `<style>` or the SVG). Then check: no clipped text, no overlapping boxes, each pair of zoom lines starts and ends on the same box, the pairs do not cross.
 8. Deliver: open the file in a browser for the human. For a pull request, export a 2x light PNG and put it at the top of the description's prompt-change section, followed by the verbatim before/after diff. Export and upload steps are in [references/reference.md](references/reference.md#deliver-to-a-pull-request).
 
 ## Output
